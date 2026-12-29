@@ -31,6 +31,33 @@ import { useSystemConfigStore } from '@/stores/system-config-store'
 
 import { Footer } from '../footer'
 
+function renderFooter(options?: {
+  footerHtml?: string
+  systemName?: string
+  demoSiteEnabled?: boolean
+  status?: Record<string, unknown>
+}) {
+  useSystemConfigStore.getState().setConfig({
+    footerHtml: options?.footerHtml,
+    systemName: options?.systemName ?? '乾元',
+    demoSiteEnabled: options?.demoSiteEnabled ?? false,
+  })
+  const queryClient = new QueryClient()
+  queryClient.setQueryData(STATUS_QUERY_KEY, options?.status ?? {})
+  const router = createRouter({
+    routeTree: createRootRoute({
+      component: () => <Footer />,
+    }),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  )
+}
+
 function renderFooterWithHtml(footerHtml: string): void {
   useSystemConfigStore.getState().setConfig({ footerHtml })
   const queryClient = new QueryClient()
@@ -44,7 +71,10 @@ function renderFooterWithHtml(footerHtml: string): void {
 
 afterEach(() => {
   cleanup()
-  useSystemConfigStore.getState().setConfig({ footerHtml: undefined })
+  useSystemConfigStore.getState().setConfig({
+    footerHtml: undefined,
+    demoSiteEnabled: false,
+  })
 })
 
 describe('custom footer HTML', () => {
@@ -81,36 +111,94 @@ describe('custom footer HTML', () => {
       'Contact: example.com'
     )
     expect(
-      document.querySelector('footer a[href="https://github.com/QuantumNous/new-api"]')
+      document.querySelector(
+        'footer a[href="https://github.com/QuantumNous/new-api"]'
+      )
     ).toBeNull()
+  })
+
+  test('custom footer renders inline hairline layout with optional legal links', async () => {
+    renderFooter({
+      footerHtml: '<p>Custom notice</p>',
+      status: {
+        user_agreement_enabled: true,
+        privacy_policy_enabled: true,
+      },
+    })
+
+    const footer = await screen.findByRole('contentinfo')
+    expect(footer).toHaveTextContent('Custom notice')
+    expect(footer.querySelector('.backdrop-blur-sm')).toBeNull()
+    expect(footer.querySelector('a[href="/user-agreement"]')).not.toBeNull()
+    expect(footer.querySelector('a[href="/privacy-policy"]')).not.toBeNull()
+    expect(
+      screen.queryByRole('button', { name: /Change language/i })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /Toggle theme/i })
+    ).not.toBeInTheDocument()
   })
 })
 
-describe('default footer copyright', () => {
-  test('renders only the left copyright notice without project attribution', async () => {
-    useSystemConfigStore.getState().setConfig({
-      footerHtml: undefined,
-      systemName: '乾元',
-    })
-    const queryClient = new QueryClient()
-    queryClient.setQueryData(STATUS_QUERY_KEY, {})
-    const router = createRouter({
-      routeTree: createRootRoute({
-        component: () => <Footer />,
-      }),
-      history: createMemoryHistory({ initialEntries: ['/'] }),
-    })
-
-    render(
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    )
+describe('default footer layout and navigation', () => {
+  test('renders copyright notice without project attribution', async () => {
+    renderFooter({ systemName: '乾元' })
 
     const footer = await screen.findByRole('contentinfo')
     expect(footer).toHaveTextContent(`© ${new Date().getFullYear()} 乾元.`)
     expect(
       footer.querySelector('a[href="https://github.com/QuantumNous/new-api"]')
     ).toBeNull()
+  })
+
+  test('standard mode omits site navigation and places brand and copyright in a single balanced band', async () => {
+    renderFooter({
+      demoSiteEnabled: false,
+      status: {
+        HeaderNavModules: JSON.stringify({
+          home: true,
+          console: true,
+          pricing: { enabled: true, requireAuth: false },
+          docs: true,
+          about: true,
+        }),
+      },
+    })
+
+    const footer = await screen.findByRole('contentinfo')
+    expect(
+      screen.queryByRole('navigation', { name: /Footer/i })
+    ).not.toBeInTheDocument()
+    expect(footer.querySelector('a[href="/dashboard"]')).toBeNull()
+    expect(footer.querySelector('a[href="/"]')).not.toBeNull()
+    expect(footer).toHaveTextContent(`© ${new Date().getFullYear()} 乾元.`)
+  })
+
+  test('demo mode renders three link columns', async () => {
+    renderFooter({ demoSiteEnabled: true })
+
+    const nav = await screen.findByRole('navigation', { name: /Footer/i })
+    expect(
+      nav.querySelector('a[href="https://docs.newapi.pro/getting-started/"]')
+    ).not.toBeNull()
+  })
+
+  test('renders optional legal links on the right side without extra header controls', async () => {
+    renderFooter({
+      status: {
+        user_agreement_enabled: true,
+        privacy_policy_enabled: true,
+      },
+    })
+
+    const footer = await screen.findByRole('contentinfo')
+    expect(footer.querySelector('a[href="/user-agreement"]')).not.toBeNull()
+    expect(footer.querySelector('a[href="/privacy-policy"]')).not.toBeNull()
+    expect(
+      screen.queryByRole('button', { name: /Change language/i })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /Toggle theme/i })
+    ).not.toBeInTheDocument()
   })
 })
