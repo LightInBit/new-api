@@ -137,7 +137,7 @@ describe('overview setup guide', () => {
     expect(summary).toContainElement(screen.getByText('Credit remaining'))
     const metric = screen.getByText('Historical Usage')
     expect(metric.closest('.border')).toBe(summary)
-    expect(metric.closest('[class~="bg-muted/50"]')).toBeInTheDocument()
+    expect(metric.closest('[class~="bg-muted/40"]')).toBeInTheDocument()
   })
 
   it('shows usage first and only a header entry when setup is complete', async () => {

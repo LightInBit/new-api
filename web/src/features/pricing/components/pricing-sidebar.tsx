@@ -260,7 +260,7 @@ export const PricingSidebar = memo(function PricingSidebar(
   return (
     <aside
       className={cn(
-        'border-border/80 bg-card/80 rounded-2xl border px-4 pb-5',
+        'border-card-border bg-card/80 rounded-2xl border px-4 pb-5',
         props.className
       )}
     >

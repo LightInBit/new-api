@@ -30,7 +30,7 @@ function Card({
       data-slot='card'
       data-size={size}
       className={cn(
-        'group/card bg-card text-card-foreground ring-border flex flex-col gap-4 overflow-hidden rounded-2xl shadow-xs py-4 text-sm ring-1 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-2xl *:[img:last-child]:rounded-b-2xl',
+        'group/card bg-card text-card-foreground ring-card-border flex flex-col gap-4 overflow-hidden rounded-2xl shadow-xs py-4 text-sm ring-1 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-2xl *:[img:last-child]:rounded-b-2xl',
         'in-data-[slot=card]:bg-muted/50 in-data-[slot=card]:rounded-xl in-data-[slot=card]:shadow-none in-data-[slot=card]:ring-0',
         className
       )}
@@ -103,7 +103,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot='card-footer'
       className={cn(
-        'bg-muted/50 flex items-center rounded-b-2xl border-t p-4 group-data-[size=sm]/card:p-3',
+        'bg-muted/50 flex items-center rounded-b-2xl p-4 group-data-[size=sm]/card:p-3',
         className
       )}
       {...props}

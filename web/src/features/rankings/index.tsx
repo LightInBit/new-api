@@ -92,7 +92,7 @@ function RankingsResults(props: { period: RankingPeriod }) {
   if (!snapshot) {
     return (
       <ErrorState
-        className='bg-card rounded-2xl border'
+        className='bg-card border-card-border rounded-2xl border'
         title={t('Unable to load rankings')}
         description={query.error?.message || t('Unable to load rankings data')}
         onRetry={() => void query.refetch()}

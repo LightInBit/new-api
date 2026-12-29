@@ -103,7 +103,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
   ]
 
   return (
-    <div className='border-border/80 bg-card/85 rounded-2xl border p-3 sm:px-4'>
+    <div className='border-card-border bg-card/85 rounded-2xl border p-3 sm:px-4'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <div className='flex items-center gap-2'>
           <Button

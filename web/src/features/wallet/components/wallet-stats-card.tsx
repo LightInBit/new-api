@@ -34,7 +34,11 @@ export function WalletStatsCard(props: WalletStatsCardProps) {
   const { t } = useTranslation()
   if (props.loading) {
     return (
-      <div className='bg-card grid grid-cols-3 divide-x overflow-hidden rounded-2xl border shadow-xs'>
+      <div
+        data-slot='card'
+        data-card-hover='false'
+        className='bg-card border-card-border divide-border/50 grid grid-cols-3 divide-x overflow-hidden rounded-2xl border shadow-xs'
+      >
         {['balance', 'usage', 'requests'].map((key) => (
           <div
             key={key}
@@ -80,7 +84,11 @@ export function WalletStatsCard(props: WalletStatsCardProps) {
   ]
 
   return (
-    <div className='bg-card grid grid-cols-3 divide-x overflow-hidden rounded-2xl border shadow-xs'>
+    <div
+      data-slot='card'
+      data-card-hover='false'
+      className='bg-card border-card-border divide-border/50 grid grid-cols-3 divide-x overflow-hidden rounded-2xl border shadow-xs'
+    >
       {stats.map((item) => (
         <div
           key={item.label}

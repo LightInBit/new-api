@@ -115,6 +115,8 @@ interface StaggerItemProps {
   children: ReactNode
   className?: string
   variants?: Variants
+  'data-slot'?: string
+  'data-card-hover'?: string
 }
 
 export function StaggerItem(props: StaggerItemProps) {
@@ -132,7 +134,7 @@ export function TableStaggerContainer(props: StaggerContainerProps) {
   const shouldReduce = useReducedMotion()
 
   if (shouldReduce) {
-    return <>{props.children}</>
+    return props.children
   }
 
   return (
@@ -176,7 +178,12 @@ export function CardStaggerContainer(props: StaggerContainerProps) {
 
 export function CardStaggerItem(props: StaggerItemProps) {
   return (
-    <motion.div variants={CARD_ITEM_VARIANTS} className={props.className}>
+    <motion.div
+      variants={CARD_ITEM_VARIANTS}
+      data-slot={props['data-slot']}
+      data-card-hover={props['data-card-hover']}
+      className={props.className}
+    >
       {props.children}
     </motion.div>
   )

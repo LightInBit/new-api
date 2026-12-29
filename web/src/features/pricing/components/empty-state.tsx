@@ -47,7 +47,7 @@ export function EmptyState(props: EmptyStateProps) {
     <SharedEmptyState
       bordered
       icon={Search}
-      className='border-border/80 bg-card/80 [&_[data-slot=empty-icon]]:bg-accent [&_[data-slot=empty-icon]]:text-primary min-h-80 rounded-2xl border-solid [overflow-wrap:anywhere] [&_[data-slot=empty-icon]]:size-12 [&_[data-slot=empty-icon]]:rounded-xl'
+      className='border-card-border bg-card/80 [&_[data-slot=empty-icon]]:bg-accent [&_[data-slot=empty-icon]]:text-primary min-h-80 rounded-2xl border-solid [overflow-wrap:anywhere] [&_[data-slot=empty-icon]]:size-12 [&_[data-slot=empty-icon]]:rounded-xl'
       title={canReset ? t('No models found') : t('No models available')}
       description={description}
       action={

@@ -69,6 +69,7 @@ For commercial licensing, please contact support@quantumnous.com
   --color-brand-gold-foreground: var(--brand-gold-foreground);
   --color-brand-gold-subtle: var(--brand-gold-subtle);
   --color-border: var(--border);
+  --color-card-border: var(--card-border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
@@ -108,7 +109,7 @@ For commercial licensing, please contact support@quantumnous.com
   --font-ui-sans: sans-serif;
   --font-body: var(--font-ui-sans);
   /* Light Mode: 冰瓷钛白 (Ceramic Titanium White, cool hue ≈ 255) */
-  --background: oklch(0.982 0.005 255);
+  --background: oklch(0.958 0.007 255);
   --foreground: oklch(0.19 0.025 260);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.19 0.025 260);
@@ -136,6 +137,7 @@ For commercial licensing, please contact support@quantumnous.com
   --neutral: oklch(0.68 0.015 255);
   --neutral-foreground: oklch(0.19 0.025 260);
   --border: oklch(0.91 0.01 255);
+  --card-border: color-mix(in oklch, var(--border) 62%, transparent);
   --input: oklch(0.89 0.012 255);
   --ring: oklch(0.546 0.215 262.88 / 45%);
   --chart-1: oklch(0.546 0.215 262.88);
@@ -219,6 +221,7 @@ For commercial licensing, please contact support@quantumnous.com
   --neutral: oklch(0.68 0.018 258);
   --neutral-foreground: oklch(0.165 0.024 262);
   --border: oklch(0.88 0.02 255 / 11%);
+  --card-border: color-mix(in oklch, var(--border) 65%, transparent);
   --input: oklch(0.88 0.02 255 / 16%);
   --ring: oklch(0.623 0.195 260 / 50%);
   --chart-1: oklch(0.66 0.18 258);

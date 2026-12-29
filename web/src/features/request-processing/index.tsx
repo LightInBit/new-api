@@ -149,7 +149,7 @@ export function RequestProcessing() {
       <EmptyState
         icon={Workflow}
         bordered
-        className='bg-card rounded-2xl border-solid shadow-xs'
+        className='bg-card border-card-border rounded-2xl border-solid shadow-xs'
         title={t('No request processing yet')}
         description={t(
           'Add an instance to check or change requests before they reach the model.'

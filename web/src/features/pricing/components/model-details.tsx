@@ -151,7 +151,7 @@ function UnconfiguredTaskPricingNotice(props: { model: PricingModel }) {
   const enumFields = getTaskEnumFields(props.model.billing_usage_schema)
 
   return (
-    <div className='bg-muted/20 flex flex-col gap-3 rounded-lg border p-3'>
+    <div className='bg-muted/50 flex flex-col gap-3 rounded-lg p-3'>
       <p className='text-muted-foreground text-sm'>
         {t(
           'This model is billed by usage, but the administrator has not configured its pricing yet.'
@@ -292,7 +292,11 @@ function OverviewSummaryGrid(props: { model: PricingModel }) {
   const avgLatency = summary?.avg_latency_ms ?? 0
 
   return (
-    <div className='bg-card grid divide-y overflow-hidden rounded-2xl border shadow-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0'>
+    <div
+      data-slot='card'
+      data-card-hover='false'
+      className='bg-card border-card-border divide-border/50 grid divide-y overflow-hidden rounded-2xl border shadow-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0'
+    >
       <OverviewMetric
         icon={Gauge}
         label='TPS'
@@ -484,7 +488,7 @@ function ModelBackendSignalsSection(props: { model: PricingModel }) {
       <SectionTitle>
         {t('Capabilities')} / {t('Supported modalities')}
       </SectionTitle>
-      <div className='bg-card grid gap-3 rounded-xl border p-3 @2xl/details:grid-cols-[minmax(0,1.5fr)_minmax(260px,1fr)]'>
+      <div className='bg-card border-card-border grid gap-3 rounded-xl border p-3 @2xl/details:grid-cols-[minmax(0,1.5fr)_minmax(260px,1fr)]'>
         {capabilities.length > 0 ? (
           <CatalogPillList
             items={capabilities.map((capability) =>
@@ -614,7 +618,11 @@ function ModelHeader(props: { model: PricingModel }) {
   const description = model.description || model.vendor_description || null
 
   return (
-    <header className='bg-card from-primary/5 via-card to-info/5 rounded-2xl border bg-linear-to-r p-5 shadow-xs sm:p-6'>
+    <header
+      data-slot='card'
+      data-card-hover='false'
+      className='bg-card border-card-border from-primary/5 via-card to-info/5 rounded-2xl border bg-linear-to-r p-5 shadow-xs sm:p-6'
+    >
       <div className='flex items-center gap-2.5'>
         {modelIcon}
         <h1 className='min-w-0 font-mono text-xl font-semibold tracking-tight wrap-anywhere sm:text-3xl'>
@@ -1560,7 +1568,11 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
         <TabsContent value='overview' className='space-y-6 outline-none'>
           <OverviewSummaryGrid model={props.model} />
 
-          <section className='bg-card space-y-5 rounded-2xl border p-4 shadow-xs sm:p-6'>
+          <section
+            data-slot='card'
+            data-card-hover='false'
+            className='bg-card border-card-border space-y-5 rounded-2xl border p-4 shadow-xs sm:p-6'
+          >
             <h2 className='text-xl font-semibold tracking-tight'>
               {t('Pricing')}
             </h2>
@@ -1709,7 +1721,7 @@ export function ModelDetails() {
           icon={Layers}
           title={t('Model not found')}
           description={t("The model you're looking for doesn't exist.")}
-          className='bg-card mx-auto max-w-2xl rounded-2xl border border-solid shadow-xs'
+          className='bg-card border-card-border mx-auto max-w-2xl rounded-2xl border border-solid shadow-xs'
           action={<Button onClick={handleBack}>{t('Back to Models')}</Button>}
         />
       </PublicLayout>

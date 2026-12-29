@@ -40,7 +40,7 @@ export function SettingsSection({
       data-slot='card'
       data-card-hover='false'
       className={cn(
-        'bg-card flex min-w-0 flex-col gap-5 rounded-2xl border p-4 shadow-xs sm:p-6',
+        'bg-card border-card-border flex min-w-0 flex-col gap-5 rounded-2xl border p-4 shadow-xs sm:p-6',
         className
       )}
     >
