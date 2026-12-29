@@ -17,19 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { Table as TanstackTable } from '@tanstack/react-table'
-import { Database } from 'lucide-react'
+import { Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { DISABLED_ROW_MOBILE } from '@/components/data-table'
+import { EmptyState } from '@/components/empty-state'
 import { MaskedValueDisplay } from '@/components/masked-value-display'
 import { StatusBadge } from '@/components/status-badge'
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatQuota } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -49,7 +43,7 @@ const MOBILE_SKELETON_KEYS = [
 
 function RedemptionsMobileSkeleton() {
   return (
-    <div className='divide-border overflow-hidden rounded-lg border'>
+    <div className='bg-card divide-border overflow-hidden rounded-xl border shadow-xs'>
       {MOBILE_SKELETON_KEYS.map((key) => (
         <div
           key={key}
@@ -83,26 +77,20 @@ export function RedemptionsMobileList(props: RedemptionsMobileListProps) {
 
   if (!rows.length) {
     return (
-      <div className='rounded-lg border p-8'>
-        <Empty className='border-none p-0'>
-          <EmptyHeader>
-            <EmptyMedia variant='icon'>
-              <Database className='size-6' />
-            </EmptyMedia>
-            <EmptyTitle>{t('No Redemption Codes Found')}</EmptyTitle>
-            <EmptyDescription>
-              {t(
-                'No redemption codes available. Create your first redemption code to get started.'
-              )}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      </div>
+      <EmptyState
+        bordered
+        className='bg-card min-h-44 border-solid shadow-xs'
+        icon={Ticket}
+        title={t('No Redemption Codes Found')}
+        description={t(
+          'No redemption codes available. Create your first redemption code to get started.'
+        )}
+      />
     )
   }
 
   return (
-    <div className='divide-border overflow-hidden rounded-lg border'>
+    <div className='bg-card divide-border overflow-hidden rounded-xl border shadow-xs'>
       {rows.map((row) => {
         const redemption = row.original
         const expired = isRedemptionExpired(

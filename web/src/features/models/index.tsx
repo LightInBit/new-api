@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
+import { Boxes, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -121,6 +121,7 @@ function ModelsContent() {
   return (
     <>
       <SectionPageLayout
+        icon={Boxes}
         fixedContent
         stackActionsOnMobile={activeSection === 'metadata'}
       >

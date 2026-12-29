@@ -227,3 +227,26 @@ it.each([
     )
   }
 )
+
+it('keeps registration reachable below the mobile header with keyboard-accessible display options', async () => {
+  const user = userEvent.setup()
+  await renderAuthPage(SignUp, { email_verification: false })
+  const main = screen.getByRole('main')
+  expect(main.parentElement).toHaveClass('min-h-svh')
+  expect(main).toContainElement(
+    screen.getByRole('button', { name: 'Create account' })
+  )
+  expect(
+    screen
+      .getByText('AI Application Infrastructure Foundation')
+      .closest('.hidden')
+  ).toHaveClass('lg:grid')
+  const toggle = screen.getByRole('button', { name: 'Toggle theme' })
+  toggle.focus()
+  await user.keyboard('{Enter}')
+  expect(
+    await screen.findByRole('menuitemradio', { name: 'Dark' })
+  ).toBeVisible()
+  await user.keyboard('{Escape}')
+  await waitFor(() => expect(toggle).toHaveFocus())
+})

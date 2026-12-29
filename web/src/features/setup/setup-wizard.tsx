@@ -25,6 +25,7 @@ import { toast } from 'sonner'
 
 import { ErrorState } from '@/components/error-state'
 import { LanguageSwitcher } from '@/components/language-switcher'
+import { PageBackdrop } from '@/components/layout/components/page-backdrop'
 import { LoadingState } from '@/components/loading-state'
 import {
   Card,
@@ -283,7 +284,8 @@ export function SetupWizard() {
   }
 
   return (
-    <div className='bg-muted/40 relative min-h-svh py-10'>
+    <div className='relative isolate min-h-svh pt-16 pb-10 sm:pt-10'>
+      <PageBackdrop />
       <div className='absolute top-4 right-4 sm:top-6 sm:right-6'>
         <LanguageSwitcher />
       </div>
@@ -296,14 +298,14 @@ export function SetupWizard() {
               <img
                 src={logo}
                 alt={t('System logo')}
-                className='h-12 w-12 rounded-full object-cover shadow-sm'
+                className='size-12 rounded-xl object-contain'
               />
             )}
           </div>
           {systemConfigLoading ? (
             <Skeleton className='h-7 w-40' />
           ) : (
-            <h1 className='text-2xl font-semibold tracking-tight'>
+            <h1 className='text-center text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl'>
               {t('Initialize')} {systemName}
             </h1>
           )}
@@ -314,7 +316,10 @@ export function SetupWizard() {
           </p>
         </div>
 
-        <Card className='shadow-lg'>
+        <Card
+          data-card-hover='false'
+          className='ring-border shadow-primary/5 rounded-2xl shadow-xl sm:px-3 sm:pt-7'
+        >
           <CardHeader className='space-y-2'>
             <CardTitle className='text-xl font-semibold'>
               {t('System setup wizard')}
@@ -325,15 +330,17 @@ export function SetupWizard() {
           </CardHeader>
 
           <CardContent className='space-y-6'>
-            <ol className='grid gap-3 sm:grid-cols-4'>
+            <ol className='grid gap-2 sm:grid-cols-2 lg:grid-cols-4'>
               {STEPS.map((step, index) => {
                 const isActive = currentStep === index
                 const isCompleted = currentStep > index
                 return (
                   <li
                     key={step.titleKey}
+                    aria-current={isActive ? 'step' : undefined}
                     className={cn('rounded-xl border p-3', {
-                      'border-primary ring-primary/20 ring-2': isActive,
+                      'border-primary/40 bg-primary/5 ring-primary/10 ring-2':
+                        isActive,
                       'border-primary/40 bg-primary/5':
                         !isActive && isCompleted,
                       'border-muted bg-card': !isActive && !isCompleted,
@@ -342,7 +349,7 @@ export function SetupWizard() {
                     <div className='flex items-start gap-3'>
                       <span
                         className={cn(
-                          'flex size-6 items-center justify-center rounded-md border text-xs font-semibold',
+                          'flex size-6 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-semibold',
                           isActive || isCompleted
                             ? 'border-primary bg-primary text-primary-foreground'
                             : 'border-muted-foreground/40 text-muted-foreground'

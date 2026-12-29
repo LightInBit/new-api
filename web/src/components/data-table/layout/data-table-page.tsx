@@ -103,7 +103,7 @@ export type DataTablePageProps<TData> = {
   emptyDescription?: string
 
   /**
-   * Empty-state icon override (desktop only; mobile uses default Database icon).
+   * Empty-state icon for the table, card grid and default mobile list.
    */
   emptyIcon?: React.ReactNode
 
@@ -475,6 +475,7 @@ function renderMobile<TData>(
     } else {
       mobileContent = (
         <MobileCardList
+          emptyIcon={props.emptyIcon}
           enableRowSelection={props.mobileProps?.enableRowSelection}
           table={props.table}
           isLoading={props.isLoading}

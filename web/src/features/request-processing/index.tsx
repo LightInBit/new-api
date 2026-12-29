@@ -17,7 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import {
+  Workflow,
+  ArrowDown,
+  ArrowUp,
+  Pencil,
+  Play,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -139,6 +147,9 @@ export function RequestProcessing() {
   } else if (instances.length === 0) {
     content = (
       <EmptyState
+        icon={Workflow}
+        bordered
+        className='bg-card rounded-2xl border-solid shadow-xs'
         title={t('No request processing yet')}
         description={t(
           'Add an instance to check or change requests before they reach the model.'
@@ -147,7 +158,7 @@ export function RequestProcessing() {
     )
   } else {
     content = (
-      <div className='overflow-x-auto rounded-md border'>
+      <div className='bg-card overflow-x-auto rounded-xl border shadow-xs'>
         <Table aria-label={t('Request processing')}>
           <TableHeader>
             <TableRow>
@@ -328,7 +339,7 @@ export function RequestProcessing() {
 
   return (
     <>
-      <SectionPageLayout>
+      <SectionPageLayout icon={Workflow}>
         <SectionPageLayout.Title>
           {t('Request processing')}
         </SectionPageLayout.Title>

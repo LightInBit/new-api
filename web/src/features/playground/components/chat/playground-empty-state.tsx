@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
+  ArrowUpRight,
   BarChartIcon,
   CodeSquareIcon,
   GraduationCapIcon,
@@ -26,6 +27,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { IconBadge } from '@/components/ui/icon-badge'
 
 type PlaygroundEmptyStateProps = {
   onSelectPrompt: (prompt: string) => void
@@ -46,12 +48,16 @@ export function PlaygroundEmptyState({
   return (
     <div className='flex min-h-[min(520px,calc(100svh-18rem))] items-center justify-center px-1 py-8 md:py-12'>
       <div className='grid w-full max-w-2xl gap-5 text-center'>
-        <div className='bg-muted/50 text-muted-foreground mx-auto flex size-11 items-center justify-center rounded-xl border'>
-          <MessageSquarePlusIcon className='size-5' aria-hidden='true' />
-        </div>
+        <IconBadge
+          tone='primary'
+          size='lg'
+          className='bg-card ring-primary/20 shadow-primary/10 mx-auto size-14 rounded-2xl shadow-md ring-1 [&>svg]:size-6'
+        >
+          <MessageSquarePlusIcon />
+        </IconBadge>
 
         <div className='grid gap-2'>
-          <h2 className='text-xl font-semibold tracking-tight text-balance md:text-2xl'>
+          <h2 className='text-2xl font-semibold tracking-tight text-balance md:text-3xl'>
             {t('Start a playground chat')}
           </h2>
           <p className='text-muted-foreground mx-auto max-w-lg text-sm leading-6 text-balance'>
@@ -67,13 +73,19 @@ export function PlaygroundEmptyState({
 
             return (
               <Button
-                className='h-auto min-h-11 justify-start gap-2 px-3 py-2.5 text-left whitespace-normal'
+                className='group bg-card hover:border-primary/40 h-auto min-h-12 justify-start gap-3 rounded-xl px-3 py-3 text-left whitespace-normal shadow-xs'
                 key={text}
                 onClick={() => onSelectPrompt(prompt)}
                 variant='outline'
               >
-                <Icon className='text-muted-foreground size-4' />
-                <span>{prompt}</span>
+                <IconBadge tone='primary' size='sm'>
+                  <Icon />
+                </IconBadge>
+                <span className='min-w-0 wrap-anywhere'>{prompt}</span>
+                <ArrowUpRight
+                  aria-hidden
+                  className='text-muted-foreground group-hover:text-primary ms-auto size-4'
+                />
               </Button>
             )
           })}

@@ -16,13 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import {
-  Children,
-  isValidElement,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from 'react'
+import type { LucideIcon } from 'lucide-react'
+import { Children, isValidElement, useState, type ReactNode } from 'react'
+
+import { IconBadge } from '@/components/ui/icon-badge'
+import { cn } from '@/lib/utils'
 
 import { Main } from './main'
 import { PageFooterProvider } from './page-footer'
@@ -51,6 +49,7 @@ SectionPageLayoutBreadcrumb.displayName = 'SectionPageLayout.Breadcrumb'
 
 export type SectionPageLayoutProps = {
   children: ReactNode
+  icon?: LucideIcon
   fixedContent?: boolean
   stackActionsOnMobile?: boolean
 }
@@ -60,28 +59,33 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
     null
   )
 
+  const Icon = props.icon
   let title: ReactNode = null
   let actions: ReactNode = null
   let content: ReactNode = null
   let breadcrumb: ReactNode = null
 
+  // Fast Refresh can retain children created by an earlier version of this module.
   Children.forEach(props.children, (node) => {
-    if (!isValidElement(node)) return
-    const child = node as ReactElement<SlotProps>
-    if (child.type === SectionPageLayoutTitle) title = child.props.children
-    else if (child.type === SectionPageLayoutActions) {
-      actions = child.props.children
-    } else if (child.type === SectionPageLayoutContent) {
-      content = child.props.children
-    } else if (child.type === SectionPageLayoutBreadcrumb) {
-      breadcrumb = child.props.children
+    if (!isValidElement<SlotProps>(node)) return
+    if (typeof node.type !== 'function' || !('displayName' in node.type)) return
+
+    const slot = node.type.displayName
+    if (slot === SectionPageLayoutTitle.displayName) {
+      title = node.props.children
+    } else if (slot === SectionPageLayoutActions.displayName) {
+      actions = node.props.children
+    } else if (slot === SectionPageLayoutContent.displayName) {
+      content = node.props.children
+    } else if (slot === SectionPageLayoutBreadcrumb.displayName) {
+      breadcrumb = node.props.children
     }
   })
 
   return (
     <PageFooterProvider container={footerContainer}>
       <Main>
-        <div className='shrink-0 px-3 pt-3 pb-2.5 sm:px-4 sm:pt-5 sm:pb-3'>
+        <div className='shrink-0 px-3 pt-3 pb-2.5 sm:px-5 sm:pt-5 sm:pb-3 lg:px-6'>
           {breadcrumb != null && (
             <div className='mb-2 sm:mb-3'>{breadcrumb}</div>
           )}
@@ -93,9 +97,20 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
                   : 'min-w-0 flex-1'
               }
             >
-              <h2 className='truncate text-base font-bold tracking-tight sm:text-lg'>
-                {title}
-              </h2>
+              <div className='flex min-w-0 items-center gap-2.5'>
+                {Icon && (
+                  <IconBadge
+                    tone='primary'
+                    size='title'
+                    className='bg-card ring-border hidden shadow-xs ring-1 sm:flex'
+                  >
+                    <Icon />
+                  </IconBadge>
+                )}
+                <h2 className='min-w-0 truncate text-lg font-semibold tracking-tight sm:text-[1.375rem]'>
+                  {title}
+                </h2>
+              </div>
             </div>
             {actions != null && (
               <div className='flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4'>
@@ -106,18 +121,17 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
         </div>
 
         <div
-          className={
-            props.fixedContent
-              ? 'min-h-0 flex-1 overflow-hidden px-3 pt-1 pb-3 sm:px-4 sm:pt-1.5 sm:pb-4'
-              : 'min-h-0 flex-1 overflow-auto px-3 pt-1 pb-3 sm:px-4 sm:pt-1.5 sm:pb-4'
-          }
+          className={cn(
+            'min-h-0 flex-1 px-3 pt-1 pb-3 sm:px-5 sm:pt-1.5 sm:pb-5 lg:px-6',
+            props.fixedContent ? 'overflow-hidden' : 'overflow-auto'
+          )}
         >
           {content}
         </div>
 
         <div
           ref={setFooterContainer}
-          className='bg-background shrink-0 border-t px-3 py-2.5 empty:hidden sm:px-4 sm:py-3'
+          className='bg-card shrink-0 border-t px-3 py-2.5 empty:hidden sm:px-5 sm:py-3 lg:px-6'
         />
       </Main>
     </PageFooterProvider>

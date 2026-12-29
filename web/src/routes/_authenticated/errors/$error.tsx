@@ -55,7 +55,7 @@ function RouteComponent() {
           <ProfileDropdown />
         </div>
       </Header>
-      <div className='flex-1 [&>div]:h-full'>
+      <div className='min-h-0 flex-1 [&>div]:h-full'>
         <ErrorComponent />
       </div>
     </>

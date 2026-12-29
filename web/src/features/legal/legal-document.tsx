@@ -20,11 +20,11 @@ import { useQuery } from '@tanstack/react-query'
 import { FileWarning } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { EmptyState } from '@/components/empty-state'
 import { PublicLayout } from '@/components/layout'
+import { DocumentPage } from '@/components/layout/components/document-page'
 import { RichContent } from '@/components/rich-content'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
 import { isHttpUrl, isLikelyHtml } from '@/lib/content-format'
 
 import type { LegalDocumentResponse } from './types'
@@ -55,90 +55,55 @@ export function LegalDocument({
   const contentIsHtml = hasContent && isLikelyHtml(rawContent)
   const success = data?.success ?? false
 
-  if (isLoading) {
-    return (
-      <PublicLayout>
-        <div className='mx-auto flex max-w-4xl flex-col gap-4 py-12'>
-          <Skeleton className='h-8 w-[45%]' />
-          <Skeleton className='h-4 w-full' />
-          <Skeleton className='h-4 w-[90%]' />
-          <Skeleton className='h-4 w-[80%]' />
-        </div>
-      </PublicLayout>
-    )
-  }
+  if (isLoading) return <DocumentPage title={title} loading />
 
   if (!success || !hasContent) {
     return (
-      <PublicLayout>
-        <div className='mx-auto max-w-2xl py-12'>
-          <Card className='border-dashed'>
-            <CardHeader className='flex flex-row items-center gap-4'>
-              <div className='bg-muted rounded-lg p-2'>
-                <FileWarning className='text-muted-foreground h-5 w-5' />
-              </div>
-              <div className='space-y-1'>
-                <CardTitle className='text-lg font-semibold'>{title}</CardTitle>
-                <p className='text-muted-foreground text-sm'>
-                  {data?.message || emptyMessage}
-                </p>
-              </div>
-            </CardHeader>
-          </Card>
-        </div>
-      </PublicLayout>
+      <DocumentPage title={title}>
+        <EmptyState
+          icon={FileWarning}
+          title={data?.message || emptyMessage}
+          className='min-h-44 p-0 [&_[data-slot=empty-icon]]:size-12'
+        />
+      </DocumentPage>
     )
   }
 
   if (isUrl) {
     return (
-      <PublicLayout>
-        <div className='mx-auto max-w-2xl py-12'>
-          <Card>
-            <CardHeader>
-              <CardTitle>{title}</CardTitle>
-            </CardHeader>
-            <CardContent className='space-y-4'>
-              <p className='text-muted-foreground text-sm'>
-                {t(
-                  'The administrator configured an external link for this document.'
-                )}
-              </p>
-              <Button
-                render={
-                  <a
-                    href={rawContent}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                  />
-                }
-              >
-                {t('View document')}
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
+      <DocumentPage title={title}>
+        <p className='text-muted-foreground mb-5 text-base leading-relaxed'>
+          {t(
+            'The administrator configured an external link for this document.'
+          )}
+        </p>
+        <Button
+          role='link'
+          render={
+            <a href={rawContent} target='_blank' rel='noopener noreferrer' />
+          }
+        >
+          {t('View document')}
+        </Button>
+      </DocumentPage>
+    )
+  }
+
+  if (contentIsHtml) {
+    return (
+      <PublicLayout showMainContainer={false}>
+        <RichContent mode='html' htmlVariant='isolated' content={rawContent} />
       </PublicLayout>
     )
   }
 
   return (
-    <PublicLayout showMainContainer={!contentIsHtml}>
-      {contentIsHtml ? (
-        <RichContent mode='html' htmlVariant='isolated' content={rawContent} />
-      ) : (
-        <div className='mx-auto max-w-4xl space-y-6 py-12'>
-          <div className='space-y-2'>
-            <h1 className='text-3xl font-semibold tracking-tight'>{title}</h1>
-          </div>
-
-          <RichContent
-            mode='markdown'
-            content={rawContent}
-            className='prose-neutral dark:prose-invert max-w-none'
-          />
-        </div>
-      )}
-    </PublicLayout>
+    <DocumentPage title={title}>
+      <RichContent
+        mode='markdown'
+        content={rawContent}
+        className='prose-neutral dark:prose-invert max-w-none'
+      />
+    </DocumentPage>
   )
 }

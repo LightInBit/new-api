@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
+import { ClipboardList } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -115,6 +116,7 @@ export function AuditLogViewer(props: {
         columns={columns}
         isLoading={query.isPending && canQuery && !invalidRange}
         isFetching={query.isFetching}
+        emptyIcon={<ClipboardList aria-hidden className='size-6' />}
         emptyTitle={
           query.isError ? t('Failed to load audit records') : t('No records')
         }

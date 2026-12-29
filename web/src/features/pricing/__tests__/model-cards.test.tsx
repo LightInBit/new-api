@@ -38,8 +38,12 @@ import {
 import { CachedPriceCell } from '../components/cached-price-cell'
 import { ModelCard } from '../components/model-card'
 import { ModelCardGrid } from '../components/model-card-grid'
+import { ModelDetailsContent } from '../components/model-details'
 import { PricingTable } from '../components/pricing-table'
 import type { PricingModel } from '../types'
+
+// Model details import the browser chart renderer even on the overview tab.
+vi.mock('@visactor/react-vchart', () => ({ VChart: () => null }))
 
 function pricingModel(overrides: Partial<PricingModel> = {}): PricingModel {
   return {
@@ -991,4 +995,43 @@ describe('model cards', () => {
     expect(spans[0]).toHaveClass('bg-amber-500')
     vi.useRealTimers()
   })
+})
+
+it('wraps long model names while keeping the copy action and detail tabs accessible', async () => {
+  const model = pricingModel({
+    model_name: `vendor/${'long-model-name-'.repeat(8)}`,
+  })
+  queryClient.setQueryData(['perf-metrics', model.model_name], {
+    success: true,
+    data: { summary: {} },
+  })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ModelDetailsContent
+        model={model}
+        groupRatio={{ default: 1 }}
+        usableGroup={{ default: { desc: '', ratio: 1 } }}
+        endpointMap={{}}
+        autoGroups={[]}
+        priceRate={1}
+        usdExchangeRate={1}
+        tokenUnit='M'
+      />
+    </QueryClientProvider>
+  )
+  expect(screen.getByRole('heading', { name: model.model_name })).toHaveClass(
+    'min-w-0',
+    'wrap-anywhere'
+  )
+  expect(screen.getByRole('button', { name: 'Copy model name' })).toBeEnabled()
+  expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('tab', { name: 'API' }))
+  expect(screen.getByRole('tab', { name: 'API' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
 })

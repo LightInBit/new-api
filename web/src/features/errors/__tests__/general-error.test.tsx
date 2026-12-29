@@ -26,9 +26,11 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { GeneralError } from '../general-error'
+import { MaintenanceError } from '../maintenance-error'
 
 const reload = vi.fn()
 
@@ -165,4 +167,28 @@ test('a chunk failure with blocked session storage shows the error without riski
   expect(await screen.findByText(/Oops! Something went wrong/)).toBeVisible()
   expect(screen.queryByText('500')).not.toBeInTheDocument()
   expect(reload).not.toHaveBeenCalled()
+})
+
+test('a maintenance page on a short screen scrolls and offers a route back home', async () => {
+  const root = createRootRoute({ component: Outlet })
+  const home = createRoute({
+    getParentRoute: () => root,
+    path: '/',
+    component: () => <p>Home</p>,
+  })
+  const maintenance = createRoute({
+    getParentRoute: () => root,
+    path: '/503',
+    component: MaintenanceError,
+  })
+  const router = createRouter({
+    routeTree: root.addChildren([home, maintenance]),
+    history: createMemoryHistory({ initialEntries: ['/503'] }),
+  })
+  const user = userEvent.setup()
+  render(<RouterProvider router={router} />)
+  const heading = await screen.findByRole('heading', { name: '503' })
+  expect(heading.closest('.overflow-auto')).toHaveClass('h-svh')
+  await user.click(screen.getByRole('button', { name: 'Back to Home' }))
+  expect(await screen.findByText('Home')).toBeVisible()
 })

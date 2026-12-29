@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { TopNavLink } from '../types'
+import { PageBackdrop } from './page-backdrop'
 import { PublicHeader, type PublicHeaderProps } from './public-header'
 
 type PublicLayoutProps = {
@@ -47,8 +48,11 @@ export function PublicLayout(props: PublicLayoutProps) {
       />
 
       {props.showMainContainer !== false ? (
-        <main className='container px-4 py-6 pt-20 md:px-4'>
-          {props.children}
+        <main className='relative isolate min-h-svh'>
+          <PageBackdrop />
+          <div className='mx-auto w-full max-w-[1220px] px-4 pt-22 pb-16 sm:px-6 md:pt-26'>
+            {props.children}
+          </div>
         </main>
       ) : (
         props.children

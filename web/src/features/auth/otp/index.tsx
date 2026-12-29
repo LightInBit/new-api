@@ -28,7 +28,7 @@ export function Otp() {
     <AuthLayout>
       <div className='w-full space-y-8'>
         <div className='space-y-3'>
-          <h2 className='text-center text-2xl font-semibold tracking-tight sm:text-left'>
+          <h2 className='text-2xl font-semibold tracking-tight sm:text-3xl'>
             {t('Security verification')}
           </h2>
           <p className='text-muted-foreground text-left text-sm sm:text-base'>
@@ -38,7 +38,7 @@ export function Otp() {
             {t('Session expired?')}{' '}
             <Link
               to='/sign-in'
-              className='hover:text-primary font-medium underline underline-offset-4'
+              className='text-primary font-medium underline-offset-4 hover:underline'
             >
               {t('Re-login')}
             </Link>

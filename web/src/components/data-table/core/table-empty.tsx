@@ -71,10 +71,13 @@ export function TableEmpty({
     description ?? t('No records found. Try adjusting your filters.')
   return (
     <TableRow>
-      <TableCell colSpan={colSpan} className='h-[400px] p-0'>
-        <Empty>
+      <TableCell
+        colSpan={colSpan}
+        className='h-[min(400px,52svh)] p-0 whitespace-normal'
+      >
+        <Empty className='sticky start-0 max-w-[100cqi] wrap-anywhere'>
           <EmptyHeader>
-            <EmptyMedia variant='icon'>
+            <EmptyMedia variant='icon' className='size-12 rounded-2xl'>
               {icon || <Database className='size-6' />}
             </EmptyMedia>
             <EmptyTitle>{resolvedTitle}</EmptyTitle>

@@ -82,28 +82,26 @@ export function DatabaseStep({ status }: DatabaseStepProps) {
 
   return (
     <div className='space-y-4'>
-      <div className='bg-card flex items-center justify-between rounded-lg border p-4'>
-        <div className='space-y-1'>
-          <p className='text-muted-foreground text-sm font-medium'>
+      <div className='bg-card space-y-2 rounded-xl border p-4'>
+        <div className='flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between'>
+          <p className='text-base font-semibold tracking-tight'>
             {t('Detected database')}
           </p>
-          <p className='text-foreground text-base font-semibold'>
-            {meta?.label ?? t('Unknown')}
-          </p>
-          <p className='text-muted-foreground text-sm'>
-            {t(
-              meta?.descriptionKey ??
-                'The setup wizard will use this database during initialization.'
-            )}
-          </p>
+          <StatusBadge
+            label={meta?.label ?? t('Unknown')}
+            variant={meta?.variant ?? 'info'}
+            type='badge'
+            className='max-w-full shrink-0 cursor-default'
+            copyable={false}
+            icon={Database}
+          />
         </div>
-        <StatusBadge
-          label={meta?.label ?? t('Unknown')}
-          variant={meta?.variant ?? 'info'}
-          className='cursor-default'
-          copyable={false}
-          icon={Database}
-        />
+        <p className='text-muted-foreground text-sm leading-relaxed'>
+          {t(
+            meta?.descriptionKey ??
+              'The setup wizard will use this database during initialization.'
+          )}
+        </p>
       </div>
 
       {status?.database_type === 'sqlite' && (

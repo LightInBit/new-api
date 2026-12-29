@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ColumnDef, ColumnFiltersState } from '@tanstack/react-table'
-import { Eye, MoreHorizontal, Trash2, Upload } from 'lucide-react'
+import { Puzzle, Eye, MoreHorizontal, Trash2, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -448,6 +448,7 @@ export function PluginsTable(props: PluginsTableProps) {
         columns={columns}
         isLoading={pluginsQuery.isLoading}
         isFetching={pluginsQuery.isFetching}
+        emptyIcon={<Puzzle aria-hidden className='size-6' />}
         emptyTitle={t('No plugins of this kind')}
         emptyDescription={t('Upload a JavaScript plugin.')}
         skeletonKeyPrefix='task-plugin'

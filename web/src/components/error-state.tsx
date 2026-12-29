@@ -34,8 +34,9 @@ import { cn } from '@/lib/utils'
 
 interface ErrorStateProps {
   icon?: LucideIcon
-  title?: string
-  description?: string
+  media?: ReactNode
+  title?: ReactNode
+  description?: ReactNode
   onRetry?: () => void
   action?: ReactNode
   className?: string
@@ -49,9 +50,11 @@ export function ErrorState(props: ErrorStateProps) {
     <FadeIn>
       <Empty className={cn('min-h-[300px]', props.className)}>
         <EmptyHeader>
-          <EmptyMedia variant='icon'>
-            <Icon className='text-destructive size-6' />
-          </EmptyMedia>
+          {props.media ?? (
+            <EmptyMedia variant='icon'>
+              <Icon className='text-destructive size-6' />
+            </EmptyMedia>
+          )}
           <EmptyTitle>
             {props.title ?? t('Oops! Something went wrong')}
           </EmptyTitle>
