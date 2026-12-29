@@ -238,21 +238,13 @@ function StartStepItem(props: {
           aria-hidden='true'
         />
       )}
-      <span
-        className={cn(
-          'bg-background relative z-10 flex size-8 shrink-0 items-center justify-center rounded-lg border shadow-xs',
-          props.step.completed && 'border-success/30 bg-success/10'
-        )}
-      >
-        <StatusIcon
-          className={props.step.completed ? 'text-success size-4' : 'size-4'}
-          aria-hidden='true'
-        />
-      </span>
+      <IconBadge tone={props.step.completed ? 'success' : 'neutral'}>
+        <StatusIcon />
+      </IconBadge>
 
       <Link
         to={props.step.to}
-        className='bg-background/70 hover:bg-muted/50 focus-visible:ring-ring flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left shadow-xs transition-colors outline-none focus-visible:ring-2'
+        className='hover:bg-card/90 focus-visible:bg-card focus-visible:ring-ring flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-2'
       >
         <span className='flex min-w-0 items-start gap-2.5'>
           <span className='bg-primary/10 text-primary mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg'>
@@ -328,7 +320,7 @@ function RequestPreview(props: {
       initial={shouldReduceMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
       animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
       transition={MOTION_TRANSITION.slow}
-      className='bg-card/90 relative overflow-hidden rounded-2xl border p-3 shadow-sm backdrop-blur'
+      className='bg-card/85 relative overflow-hidden rounded-xl p-3 backdrop-blur'
     >
       {!shouldReduceMotion && (
         <motion.div
@@ -339,7 +331,7 @@ function RequestPreview(props: {
         />
       )}
 
-      <div className='flex items-center justify-between gap-3 border-b pb-3'>
+      <div className='flex items-center justify-between gap-3'>
         <div className='flex min-w-0 items-center gap-2'>
           <IconBadge tone='info'>
             <TerminalSquare />
@@ -374,7 +366,7 @@ function RequestPreview(props: {
         )}
       </div>
 
-      <div className='bg-muted/70 my-3 rounded-xl border p-3 font-mono text-xs'>
+      <div className='bg-muted/70 my-3 rounded-lg p-3 font-mono text-xs'>
         <div className='mb-2 flex items-center gap-1.5'>
           <span className='bg-destructive size-2 rounded-full' />
           <span className='bg-warning size-2 rounded-full' />
@@ -400,7 +392,7 @@ function RequestPreview(props: {
           return (
             <div
               key={signal.label}
-              className='bg-muted/40 flex items-center justify-between gap-3 rounded-xl px-3 py-2'
+              className='flex items-center justify-between gap-3 px-1 py-2'
             >
               <span className='flex min-w-0 items-center gap-2'>
                 <IconBadge tone={signal.tone} size='xs'>
@@ -426,7 +418,7 @@ function QuickActionItem(props: { action: QuickAction }) {
 
   return (
     <Button
-      variant='outline'
+      variant='ghost'
       className='h-auto justify-start rounded-xl px-3 py-3 text-left'
       render={<Link to={props.action.to} />}
     >
@@ -450,9 +442,9 @@ function CompactQuickAction(props: { action: QuickAction }) {
 
   return (
     <Button
-      variant='outline'
+      variant='ghost'
       size='sm'
-      className='bg-background/70 h-8 min-w-24 gap-1.5 px-2.5'
+      className='h-8 min-w-24 gap-1.5 px-2.5'
       render={<Link to={props.action.to} />}
     >
       <Icon data-icon='inline-start' />
@@ -692,7 +684,7 @@ export function OverviewDashboard() {
                           </div>
                         </div>
 
-                        <ol className='bg-background/45 rounded-2xl border p-2 backdrop-blur'>
+                        <ol className='flex flex-col'>
                           {startSteps.map((step, index) => (
                             <StartStepItem
                               key={step.title}
@@ -739,18 +731,15 @@ export function OverviewDashboard() {
                   <SetupGuideBackdrop compact />
                   <div className='relative flex flex-wrap items-center justify-between gap-3'>
                     <div className='flex min-w-0 items-center gap-3'>
-                      <span className='bg-background/70 flex size-9 shrink-0 items-center justify-center rounded-xl border shadow-xs'>
-                        <Check
-                          className='text-success size-4'
-                          aria-hidden='true'
-                        />
-                      </span>
+                      <IconBadge tone='success' size='title'>
+                        <Check />
+                      </IconBadge>
                       <div className='min-w-0'>
                         <div className='flex items-center gap-2'>
                           <h3 className='truncate text-sm font-semibold'>
                             {t('Setup guide')}
                           </h3>
-                          <span className='text-muted-foreground bg-background/60 rounded-md border px-2 py-0.5 text-xs'>
+                          <span className='text-muted-foreground bg-muted/60 rounded-md px-2 py-0.5 text-xs'>
                             {t('Setup progress: {{completed}}/{{total}}', {
                               completed: completedStepCount,
                               total: startSteps.length,

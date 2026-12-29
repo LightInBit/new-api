@@ -232,11 +232,11 @@ export function HowItWorks() {
                       ● {t('Auto-Failover Enabled')}
                     </span>
                   </div>
-                  <div className='space-y-2.5'>
+                  <div className='bg-card divide-border/50 divide-y rounded-xl'>
                     {CHANNEL_POOL.map((channel) => (
                       <div
                         key={channel.name}
-                        className='border-border/60 bg-card flex items-center justify-between rounded-xl border px-4 py-3'
+                        className='flex items-center justify-between px-4 py-3'
                       >
                         <div className='flex items-center gap-3'>
                           <span
@@ -276,7 +276,7 @@ export function HowItWorks() {
                     </span>
                     <span className='text-success'>+2 -2</span>
                   </div>
-                  <div className='border-border/60 bg-card overflow-x-auto rounded-xl border p-4'>
+                  <div className='bg-card overflow-x-auto rounded-xl p-4'>
                     <div className='text-muted-foreground'>
                       {"  import OpenAI from 'openai'"}
                     </div>
@@ -284,16 +284,16 @@ export function HowItWorks() {
                       {'  const client = new OpenAI({'}
                     </div>
                     <div className='bg-destructive/10 text-destructive -mx-4 px-4'>
-                      -   baseURL: &apos;https://api.openai.com/v1&apos;,
+                      - baseURL: &apos;https://api.openai.com/v1&apos;,
                     </div>
                     <div className='bg-success/12 text-success -mx-4 px-4'>
-                      +   baseURL: &apos;https://your-gateway.example/v1&apos;,
+                      + baseURL: &apos;https://your-gateway.example/v1&apos;,
                     </div>
                     <div className='bg-destructive/10 text-destructive -mx-4 px-4'>
-                      -   apiKey: process.env.OPENAI_API_KEY,
+                      - apiKey: process.env.OPENAI_API_KEY,
                     </div>
                     <div className='bg-success/12 text-success -mx-4 px-4'>
-                      +   apiKey: process.env.GATEWAY_API_KEY,
+                      + apiKey: process.env.GATEWAY_API_KEY,
                     </div>
                     <div className='text-foreground/80'>{'  })'}</div>
                     <div className='text-muted-foreground mt-3'>
@@ -323,7 +323,7 @@ export function HowItWorks() {
                       ● 99.98% SLA · 0 ERRORS
                     </span>
                   </div>
-                  <div className='border-border/60 bg-card overflow-hidden rounded-xl border'>
+                  <div className='bg-card overflow-hidden rounded-xl'>
                     <div className='border-border/60 text-muted-foreground grid grid-cols-12 border-b px-4 py-2 text-[11px]'>
                       <span className='col-span-2'>{t('Time')}</span>
                       <span className='col-span-4'>{t('Model')}</span>
@@ -349,7 +349,10 @@ export function HowItWorks() {
                             </span>
                           </span>
                           <span
-                            className={cn('col-span-2 text-right', row.ttftClass)}
+                            className={cn(
+                              'col-span-2 text-right',
+                              row.ttftClass
+                            )}
                           >
                             {row.ttft}
                           </span>

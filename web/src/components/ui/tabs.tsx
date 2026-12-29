@@ -44,7 +44,8 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-card ring-border ring-1 shadow-xs',
+        default:
+          'bg-card ring-border ring-1 shadow-xs in-data-[slot=card]:bg-muted/60 in-data-[slot=card]:shadow-none in-data-[slot=card]:ring-0',
         line: 'gap-1 bg-transparent',
       },
     },

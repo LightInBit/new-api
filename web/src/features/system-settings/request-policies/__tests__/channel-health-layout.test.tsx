@@ -54,6 +54,9 @@ describe('channel health layout', () => {
     const options = screen.getByRole('group', {
       name: 'Scheduled test options',
     })
+    const controls = options.closest('[data-settings-form-span=full]')
+    expect(controls).toHaveClass('bg-muted/50')
+    expect(controls).not.toHaveClass('border')
     expect(within(options).getByRole('combobox')).toBeVisible()
     expect(
       within(options).getByRole('spinbutton', {

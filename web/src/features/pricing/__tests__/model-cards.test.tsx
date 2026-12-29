@@ -999,6 +999,8 @@ describe('model cards', () => {
 
 it('wraps long model names while keeping the copy action and detail tabs accessible', async () => {
   const model = pricingModel({
+    input_modalities: ['text'],
+    output_modalities: ['image'],
     model_name: `vendor/${'long-model-name-'.repeat(8)}`,
   })
   queryClient.setQueryData(['perf-metrics', model.model_name], {
@@ -1019,6 +1021,13 @@ it('wraps long model names while keeping the copy action and detail tabs accessi
       />
     </QueryClientProvider>
   )
+  const modalities = screen.getByText(/Supported modalities/).closest('section')
+  if (!modalities) throw new Error('Missing modalities section')
+  for (const label of ['Input', 'Output']) {
+    const row = within(modalities).getByText(label).parentElement
+    expect(row).toHaveClass('bg-muted/50')
+    expect(row).not.toHaveClass('border')
+  }
   expect(screen.getByRole('heading', { name: model.model_name })).toHaveClass(
     'min-w-0',
     'wrap-anywhere'

@@ -248,10 +248,7 @@ export function SidebarModulesCard() {
         {visibleSectionDefs.map((section) => {
           const sectionEnabled = config[section.key]?.enabled !== false
           return (
-            <div
-              key={section.key}
-              className='bg-background/60 rounded-xl border p-3'
-            >
+            <div key={section.key} className='bg-muted/50 rounded-xl p-3'>
               <div className='flex items-start justify-between gap-3'>
                 <div className='min-w-0'>
                   <p className='text-sm font-medium'>{section.title}</p>
@@ -268,7 +265,7 @@ export function SidebarModulesCard() {
                 {section.modules.map((mod) => (
                   <div
                     key={mod.key}
-                    className={`flex min-h-16 items-center justify-between rounded-lg border p-3 ${
+                    className={`bg-card flex min-h-16 items-center justify-between rounded-lg p-3 ${
                       sectionEnabled ? '' : 'opacity-50'
                     }`}
                   >

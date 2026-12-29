@@ -202,6 +202,8 @@ describe('Home redesigned sections', () => {
     const panels = screen.getAllByRole('tabpanel', { hidden: true })
     expect(panels).toHaveLength(previews.length)
     for (const panel of panels) {
+      expect(panel).toHaveClass('border')
+      expect(panel.querySelector('.border')).toBeNull()
       expect(panel.classList).toContain('lg:col-start-6')
       expect(panel.classList).toContain('lg:row-start-1')
     }

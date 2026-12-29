@@ -23,7 +23,14 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -107,6 +114,32 @@ async function renderOverview() {
 }
 
 describe('overview setup guide', () => {
+  it('shows setup steps without extra frames and keeps keyboard focus visible', async () => {
+    const user = userEvent.setup()
+    await renderOverview()
+    await user.click(await screen.findByRole('button', { name: 'Setup guide' }))
+
+    const steps = screen.getByRole('list')
+    expect(steps).not.toHaveClass('border')
+    for (const link of within(steps).getAllByRole('link')) {
+      expect(link).not.toHaveClass('border')
+      expect(link).toHaveClass('focus-visible:ring-2')
+    }
+    expect(screen.getByRole('link', { name: /Add credits/ })).toBeVisible()
+  })
+
+  it('keeps the usage metrics on soft backgrounds within one framed summary', async () => {
+    await renderOverview()
+    const heading = await screen.findByRole('heading', {
+      name: 'Usage at a glance',
+    })
+    const summary = heading.closest('.border')
+    expect(summary).toContainElement(screen.getByText('Credit remaining'))
+    const metric = screen.getByText('Historical Usage')
+    expect(metric.closest('.border')).toBe(summary)
+    expect(metric.closest('[class~="bg-muted/50"]')).toBeInTheDocument()
+  })
+
   it('shows usage first and only a header entry when setup is complete', async () => {
     await renderOverview()
 

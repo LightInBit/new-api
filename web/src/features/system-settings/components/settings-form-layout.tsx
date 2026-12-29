@@ -165,7 +165,7 @@ export function SettingsControlGroup({
     <div
       data-settings-form-span='full'
       className={cn(
-        'bg-muted/20 min-w-0 space-y-3 rounded-xl border px-3 py-2.5',
+        'bg-muted/50 min-w-0 space-y-3 rounded-xl px-3 py-2.5',
         className
       )}
       {...props}
