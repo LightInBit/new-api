@@ -20,12 +20,28 @@ import { cn } from '@/lib/utils'
 
 /** The parent establishes a local stacking context so controls stay above the artwork. */
 export function PageBackdrop(props: { compact?: boolean }) {
+  if (props.compact) {
+    return (
+      <div
+        aria-hidden
+        className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-56 overflow-hidden'
+      >
+        <div
+          className='absolute inset-0 opacity-60 dark:opacity-35'
+          style={{
+            background:
+              'radial-gradient(ellipse 70% 100% at 50% -20%, color-mix(in oklch, var(--primary) 7%, transparent) 0%, transparent 72%)',
+          }}
+        />
+      </div>
+    )
+  }
+
   return (
     <div
       aria-hidden
       className={cn(
-        'pointer-events-none absolute inset-x-0 top-0 -z-10 overflow-hidden',
-        props.compact ? 'h-full max-h-72 opacity-45' : 'h-full max-h-[680px]'
+        'pointer-events-none absolute inset-x-0 top-0 -z-10 h-full max-h-[680px] overflow-hidden'
       )}
     >
       <div className='home-dot-grid absolute inset-0' />

@@ -85,7 +85,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
   return (
     <PageFooterProvider container={footerContainer}>
       <Main>
-        <div className='shrink-0 px-3 pt-3 pb-2.5 sm:px-5 sm:pt-5 sm:pb-3 lg:px-6'>
+        <div className='shrink-0 px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4 lg:px-8'>
           {breadcrumb != null && (
             <div className='mb-2 sm:mb-3'>{breadcrumb}</div>
           )}
@@ -97,23 +97,23 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
                   : 'min-w-0 flex-1'
               }
             >
-              <div className='flex min-w-0 items-center gap-2.5'>
+              <div className='flex min-w-0 items-center gap-3'>
                 {Icon && (
                   <IconBadge
                     tone='primary'
                     size='title'
-                    className='bg-card ring-border hidden shadow-xs ring-1 sm:flex'
+                    className='bg-primary/10 text-primary ring-primary/15 hidden rounded-xl ring-1 sm:flex'
                   >
                     <Icon />
                   </IconBadge>
                 )}
-                <h2 className='min-w-0 truncate text-lg font-semibold tracking-tight sm:text-[1.375rem]'>
+                <h2 className='text-foreground min-w-0 truncate text-lg font-semibold tracking-tight sm:text-2xl'>
                   {title}
                 </h2>
               </div>
             </div>
             {actions != null && (
-              <div className='flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4'>
+              <div className='flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-3'>
                 {actions}
               </div>
             )}
@@ -122,7 +122,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
         <div
           className={cn(
-            'min-h-0 flex-1 px-3 pt-1 pb-3 sm:px-5 sm:pt-1.5 sm:pb-5 lg:px-6',
+            'min-h-0 flex-1 px-4 pt-1 pb-4 sm:px-6 sm:pt-1.5 sm:pb-6 lg:px-8',
             props.fixedContent ? 'overflow-hidden' : 'overflow-auto'
           )}
         >
@@ -131,7 +131,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
         <div
           ref={setFooterContainer}
-          className='bg-card shrink-0 border-t px-3 py-2.5 empty:hidden sm:px-5 sm:py-3 lg:px-6'
+          className='bg-card/90 border-border/70 shrink-0 border-t px-4 py-2.5 backdrop-blur-sm empty:hidden sm:px-6 sm:py-3 lg:px-8'
         />
       </Main>
     </PageFooterProvider>

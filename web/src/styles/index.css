@@ -557,28 +557,25 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
-/* Micro-interactions — Vercel-style subtle hover/active feedback */
+/* Micro-interactions — Modern Crisp SaaS subtle elevation feedback */
 @media (prefers-reduced-motion: no-preference) {
   [data-slot='card']:not([data-card-hover='false'], [data-slot='card'] *) {
     transition:
-      transform 150ms ease,
-      box-shadow 150ms ease;
+      transform 180ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 180ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 180ms ease;
 
     @media (min-width: 641px) {
       &:hover {
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgb(0 0 0 / 0.06);
-      }
-
-      .dark &:hover {
-        box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
+        box-shadow: var(--shadow-surface-hover);
       }
     }
   }
 
   button:not(:disabled):active,
   [role='button']:not(:disabled):active {
-    transform: scale(0.98);
+    transform: scale(0.985);
   }
 
   [data-slot='table'] tr {
