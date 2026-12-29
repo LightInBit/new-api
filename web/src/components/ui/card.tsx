@@ -30,7 +30,7 @@ function Card({
       data-slot='card'
       data-size={size}
       className={cn(
-        'group/card bg-card text-card-foreground ring-card-border flex flex-col gap-5 overflow-hidden rounded-2xl py-5 text-sm shadow-(--shadow-surface) ring-1 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3.5 data-[size=sm]:py-3.5 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-2xl *:[img:last-child]:rounded-b-2xl',
+        'group/card bg-card text-card-foreground flex flex-col gap-5 overflow-hidden rounded-2xl py-5 text-sm shadow-(--shadow-surface) has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3.5 data-[size=sm]:py-3.5 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-2xl *:[img:last-child]:rounded-b-2xl',
         'in-data-[slot=card]:bg-muted/50 in-data-[slot=card]:rounded-xl in-data-[slot=card]:shadow-none in-data-[slot=card]:ring-0',
         className
       )}

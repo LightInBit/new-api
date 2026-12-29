@@ -102,7 +102,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
                   <IconBadge
                     tone='primary'
                     size='title'
-                    className='bg-primary/10 text-primary ring-primary/15 hidden rounded-xl ring-1 sm:flex'
+                    className='bg-primary/10 text-primary hidden rounded-xl sm:flex'
                   >
                     <Icon />
                   </IconBadge>
@@ -131,7 +131,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
         <div
           ref={setFooterContainer}
-          className='bg-card/90 border-border/70 shrink-0 border-t px-4 py-2.5 backdrop-blur-sm empty:hidden sm:px-6 sm:py-3 lg:px-8'
+          className='bg-background/90 shrink-0 px-4 py-2.5 backdrop-blur-sm empty:hidden sm:px-6 sm:py-3 lg:px-8'
         />
       </Main>
     </PageFooterProvider>

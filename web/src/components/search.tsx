@@ -36,9 +36,9 @@ export function Search({ className = '', placeholder }: SearchProps) {
   const resolvedPlaceholder = placeholder ?? t('Search')
   return (
     <Button
-      variant='outline'
+      variant='ghost'
       className={cn(
-        'bg-muted/50 border-border/70 group text-muted-foreground hover:bg-muted/90 hover:text-foreground relative h-8 w-full flex-1 justify-start rounded-xl text-sm font-normal shadow-none sm:w-44 sm:pe-12 md:flex-none lg:w-56 xl:w-64',
+        'bg-sidebar-foreground/[0.05] group text-muted-foreground hover:bg-sidebar-foreground/[0.09] hover:text-foreground relative h-8 w-full flex-1 justify-start rounded-xl text-sm font-normal shadow-none sm:w-44 sm:pe-12 md:flex-none lg:w-56 xl:w-64',
         className
       )}
       onClick={() => setOpen(true)}
@@ -50,7 +50,7 @@ export function Search({ className = '', placeholder }: SearchProps) {
         size={15}
       />
       <span className='ms-5'>{resolvedPlaceholder}</span>
-      <kbd className='bg-card border-border/80 text-muted-foreground pointer-events-none absolute end-1.5 top-1/2 hidden h-5 -translate-y-1/2 items-center gap-0.5 rounded-md border px-1.5 font-mono text-[10px] font-medium shadow-2xs select-none sm:flex'>
+      <kbd className='bg-card/90 text-muted-foreground pointer-events-none absolute end-1.5 top-1/2 hidden h-5 -translate-y-1/2 items-center gap-0.5 rounded-md px-1.5 font-mono text-[10px] font-medium shadow-2xs select-none sm:flex'>
         <span className='text-xs'>⌘</span>
         {t('K')}
       </kbd>

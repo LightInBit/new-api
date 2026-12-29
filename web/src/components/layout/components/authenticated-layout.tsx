@@ -28,7 +28,6 @@ import { useAuthStore } from '@/stores/auth-store'
 
 import { AppHeader } from './app-header'
 import { AppSidebar } from './app-sidebar'
-import { PageBackdrop } from './page-backdrop'
 
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
@@ -57,7 +56,6 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
                 'peer-data-[variant=inset]:h-[calc(100svh-var(--app-header-height,0px)-(var(--spacing)*4))]'
               )}
             >
-              <PageBackdrop compact />
               {props.children ?? <AnimatedOutlet />}
             </SidebarInset>
           </div>
