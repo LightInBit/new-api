@@ -638,6 +638,22 @@ For commercial licensing, please contact support@quantumnous.com
   font-variant-numeric: tabular-nums;
 }
 
+/* Subtle Qianyuan compute matrix backdrop (<= 4% opacity) */
+@utility bg-compute-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--foreground) 4%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--foreground) 4%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 32px 32px;
+}
+
 /* Long list rendering optimization */
 .content-auto {
   content-visibility: auto;

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <!-- Outer Hex Node Frame Gradient (crisp on both light and dark themes) -->
+    <linearGradient id="hexFrame" x1="64" y1="36" x2="448" y2="476" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5B73B" stop-opacity="0.72" />
+      <stop offset="45%" stop-color="#0EA5E9" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0.72" />
+    </linearGradient>
+
+    <!-- Top Sovereign Gold Die (乾) -->
+    <linearGradient id="goldTop" x1="130" y1="76" x2="382" y2="252" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE073" />
+      <stop offset="50%" stop-color="#EFA82B" />
+      <stop offset="100%" stop-color="#C97D12" />
+    </linearGradient>
+
+    <!-- Left Electric Cyan-Blue Parallel Compute Stack -->
+    <linearGradient id="leftFace" x1="94" y1="184" x2="246" y2="436" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22C3F0" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+
+    <!-- Right Deep Royal Blue Parallel Compute Stack -->
+    <linearGradient id="rightFace" x1="418" y1="184" x2="266" y2="436" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F86F7" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Precision Hex Compute Frame -->
+  <polygon
+    points="256,36 446,146 446,366 256,476 66,366 66,146"
+    stroke="url(#hexFrame)"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+  <!-- Corner Compute Nodes -->
+  <circle cx="256" cy="36" r="10" fill="#EFA82B" />
+  <circle cx="446" cy="146" r="8" fill="#0EA5E9" />
+  <circle cx="446" cy="366" r="8" fill="#2563EB" />
+  <circle cx="256" cy="476" r="10" fill="#2563EB" />
+  <circle cx="66" cy="366" r="8" fill="#0EA5E9" />
+  <circle cx="66" cy="146" r="8" fill="#0EA5E9" />
+
+  <!-- Isometric Compute Cube Core -->
+  <!-- Top Gold Face -->
+  <polygon
+    points="256,82 400,165 256,248 112,165"
+    fill="url(#goldTop)"
+  />
+  <!-- Inner Precision Die Recess & Luminous Core -->
+  <polygon
+    points="256,120 332,164 256,208 180,164"
+    fill="#0F172A"
+  />
+  <polygon
+    points="256,138 302,164 256,190 210,164"
+    fill="#FEF3C7"
+  />
+
+  <!-- Left Parallel Compute Layers -->
+  <polygon
+    points="98,186 242,269 242,332 98,249"
+    fill="url(#leftFace)"
+  />
+  <polygon
+    points="98,274 242,357 242,424 98,341"
+    fill="url(#leftFace)"
+    fill-opacity="0.78"
+  />
+
+  <!-- Right Parallel Compute Layers -->
+  <polygon
+    points="414,186 270,269 270,332 414,249"
+    fill="url(#rightFace)"
+  />
+  <polygon
+    points="414,274 270,357 270,424 414,341"
+    fill="url(#rightFace)"
+    fill-opacity="0.82"
+  />
+</svg>
