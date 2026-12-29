@@ -99,6 +99,28 @@ afterEach(() => {
 })
 
 describe('Home redesigned sections', () => {
+  it('leaves room for the selection ring at both ends of the scrollable endpoint list', async () => {
+    const user = userEvent.setup()
+    await renderWithRouter(<Hero isAuthenticated={false} />)
+
+    const routes = await screen.findByRole('tablist', {
+      name: /API protocol routes/i,
+    })
+    expect(routes.classList).toContain('overflow-x-auto')
+    expect(routes.classList).toContain('p-1')
+    expect(routes.classList).toContain('scroll-px-1')
+    const first = screen.getByRole('tab', {
+      name: /Chat Completions/i,
+      selected: true,
+    })
+    expect(first.classList).toContain('ring-1')
+
+    const last = screen.getByRole('tab', { name: /GenerateContent/i })
+    await user.click(last)
+    expect(screen.getByRole('tab', { selected: true })).toBe(last)
+    expect(last.classList).toContain('ring-1')
+  })
+
   it('renders unauthenticated hero with Docs, Pricing, external app links, and switches console protocol tabs', async () => {
     const user = userEvent.setup()
     await renderWithRouter(<Hero isAuthenticated={false} />)

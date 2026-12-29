@@ -334,7 +334,7 @@ export function HeroTerminalDemo(props: HeroTerminalDemoProps) {
             <div
               role='tablist'
               aria-label={t('API protocol routes')}
-              className='flex flex-row gap-1 overflow-x-auto lg:flex-col'
+              className='-m-1 flex scroll-px-1 flex-row gap-1 overflow-x-auto p-1 lg:flex-col'
             >
               {API_DEMOS.map((item, index) => {
                 const isActive = index === activeIndex
