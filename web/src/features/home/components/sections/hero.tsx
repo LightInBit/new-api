@@ -19,11 +19,14 @@ For commercial licensing, please contact support@quantumnous.com
 import { CherryStudio } from '@lobehub/icons'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, BookOpen } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
+import { cn } from '@/lib/utils'
 
+import { HeroRoutingCanvas } from '../hero-routing-canvas'
 import { HeroTerminalDemo } from '../hero-terminal-demo'
 
 interface HeroProps {
@@ -31,23 +34,43 @@ interface HeroProps {
   isAuthenticated?: boolean
 }
 
-// Stylized three-dots indicator representing "More"
-const MoreIcon = () => (
-  <svg
-    className='text-muted-foreground/60 group-hover:text-foreground size-6 shrink-0 transition-colors'
-    viewBox='0 0 24 24'
-    fill='none'
-    xmlns='http://www.w3.org/2000/svg'
-  >
-    <circle cx='6' cy='12' r='2' fill='currentColor' />
-    <circle cx='12' cy='12' r='2' fill='currentColor' />
-    <circle cx='18' cy='12' r='2' fill='currentColor' />
-  </svg>
-)
+const HUD_NODES = [
+  {
+    name: 'OpenAI',
+    latency: '142ms',
+    dotClass: 'bg-primary',
+    borderClass: 'border-primary/40',
+    posClass: 'right-[2%] top-[10%]',
+  },
+  {
+    name: 'Claude',
+    latency: '156ms',
+    dotClass: 'bg-info',
+    borderClass: 'border-info/40',
+    posClass: 'right-0 top-[36%]',
+  },
+  {
+    name: 'Gemini',
+    latency: '93ms',
+    dotClass: 'bg-brand-gold',
+    borderClass: 'border-brand-gold/45',
+    posClass: 'right-[2%] top-[62%]',
+  },
+  {
+    name: 'DeepSeek',
+    latency: '84ms',
+    dotClass: 'bg-success',
+    borderClass: 'border-success/40',
+    posClass: 'right-[8%] bottom-[6%]',
+  },
+] as const
 
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
+  const [activeLane, setActiveLane] = useState(0)
+  const [ccFaviconFailed, setCcFaviconFailed] = useState(false)
+
   const docsUrl =
     (status?.docs_link as string | undefined) || 'https://docs.newapi.pro'
 
@@ -57,12 +80,12 @@ export function Hero(props: HeroProps) {
       return (
         <Button
           variant='outline'
-          className='group border-border/50 hover:border-border hover:bg-muted/50 inline-flex h-11 items-center gap-1.5 rounded-lg px-5 text-sm font-medium'
+          className='group border-border/70 bg-card/60 hover:border-primary/40 hover:bg-muted/60 inline-flex h-11 items-center gap-1.5 rounded-[10px] px-5 text-sm font-medium'
           render={
             <a href={docsUrl} target='_blank' rel='noopener noreferrer' />
           }
         >
-          <BookOpen className='text-muted-foreground/80 group-hover:text-foreground size-4 transition-colors duration-200' />
+          <BookOpen className='text-muted-foreground group-hover:text-foreground size-4 transition-colors' />
           <span>{t('Docs')}</span>
         </Button>
       )
@@ -70,174 +93,217 @@ export function Hero(props: HeroProps) {
     return (
       <Button
         variant='outline'
-        className='group border-border/50 hover:border-border hover:bg-muted/50 inline-flex h-11 items-center gap-1.5 rounded-lg px-5 text-sm font-medium'
+        className='group border-border/70 bg-card/60 hover:border-primary/40 hover:bg-muted/60 inline-flex h-11 items-center gap-1.5 rounded-[10px] px-5 text-sm font-medium'
         render={<Link to={docsUrl} />}
       >
-        <BookOpen className='text-muted-foreground/80 group-hover:text-foreground size-4 transition-colors duration-200' />
+        <BookOpen className='text-muted-foreground group-hover:text-foreground size-4 transition-colors' />
         <span>{t('Docs')}</span>
       </Button>
     )
   }
 
   return (
-    <section className='relative z-10 overflow-hidden px-6 pt-24 pb-16 md:pt-32 md:pb-24 lg:pt-36 lg:pb-28'>
-      {/* Radial gradient background */}
+    <section
+      className={cn('relative z-10 overflow-hidden', props.className)}
+    >
+      {/* Precision dot-matrix & optical atmosphere */}
       <div
-        aria-hidden
-        className='pointer-events-none absolute inset-0 -z-10 opacity-25 dark:opacity-[0.12]'
-        style={{
-          background: [
-            'radial-gradient(ellipse 60% 50% at 20% 20%, oklch(0.72 0.18 250 / 80%) 0%, transparent 70%)',
-            'radial-gradient(ellipse 50% 40% at 80% 15%, oklch(0.65 0.15 200 / 60%) 0%, transparent 70%)',
-            'radial-gradient(ellipse 40% 35% at 40% 80%, oklch(0.70 0.12 280 / 40%) 0%, transparent 70%)',
-          ].join(', '),
-        }}
+        aria-hidden='true'
+        className='home-dot-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[720px]'
       />
-      {/* Grid pattern */}
       <div
-        aria-hidden
-        className='absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_30%,black_20%,transparent_100%)] bg-[size:4rem_4rem] opacity-[0.08]'
+        aria-hidden='true'
+        className='home-hero-atmosphere pointer-events-none absolute inset-x-0 top-0 -z-10 h-[680px]'
       />
 
-      <div className='mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-8'>
-        {/* Left Column: Title, description, action buttons and application support */}
-        <div className='flex flex-col items-start text-left lg:col-span-6'>
-          {/* Top Pill Badge */}
-          <div
-            className='landing-animate-fade-up mb-5 inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 px-3 py-1.5 text-[11px] font-medium text-blue-600 opacity-0 shadow-xs dark:border-blue-400/20 dark:bg-blue-400/5 dark:text-blue-400'
-            style={{ animationDelay: '0ms' }}
-          >
-            <span className='relative flex size-1.5'>
-              <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75' />
-              <span className='relative inline-flex size-1.5 rounded-full bg-blue-500 dark:bg-blue-400' />
-            </span>
-            <span>{t('AI Application Infrastructure Foundation')}</span>
-          </div>
+      {/* Real-time fiber-optic gateway routing canvas */}
+      <div
+        aria-hidden='true'
+        className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] overflow-hidden'
+      >
+        <HeroRoutingCanvas activeLane={activeLane} />
+        <div
+          className='absolute inset-0'
+          style={{
+            background:
+              'linear-gradient(180deg, transparent 60%, var(--background) 100%)',
+          }}
+        />
+        <div
+          className='absolute inset-0 hidden lg:block'
+          style={{
+            background:
+              'linear-gradient(90deg, var(--background) 0%, var(--background) 33%, transparent 56%)',
+          }}
+        />
+      </div>
 
-          <h1
-            className='landing-animate-fade-up text-[clamp(2.25rem,4.5vw,3.25rem)] leading-[1.15] font-bold tracking-tight'
-            style={{ animationDelay: '60ms' }}
-          >
-            {t('Unified API Gateway for')}
-            <br />
-            <span className='bg-gradient-to-r from-blue-400 via-violet-400 to-purple-500 bg-clip-text text-transparent'>
-              {t('Vast Range of AI Models')}
-            </span>
-          </h1>
-          <p
-            className='landing-animate-fade-up text-muted-foreground/80 mt-5 max-w-xl text-base leading-relaxed opacity-0 md:text-[15px]'
-            style={{ animationDelay: '120ms' }}
-          >
-            {t(
-              'Access a vast selection of models via a standard, unified API protocol. Power AI applications, manage digital assets, and connect the Future.'
-            )}
-          </p>
-
-          <div
-            className='landing-animate-fade-up mt-8 flex flex-wrap items-center gap-3 opacity-0'
-            style={{ animationDelay: '180ms' }}
-          >
-            {props.isAuthenticated ? (
-              <>
-                <Button
-                  className='group h-11 rounded-lg px-5 text-sm font-medium'
-                  render={<Link to='/dashboard' />}
-                >
-                  {t('Go to Dashboard')}
-                  <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
-                </Button>
-                {renderDocsButton()}
-              </>
-            ) : (
-              <>
-                <Button
-                  className='group h-11 rounded-lg px-5 text-sm font-medium'
-                  render={<Link to='/sign-up' />}
-                >
-                  {t('Get Started')}
-                  <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
-                </Button>
-                <Button
-                  variant='outline'
-                  className='border-border/50 hover:border-border hover:bg-muted/50 h-11 rounded-lg px-5 text-sm font-medium'
-                  render={<Link to='/pricing' />}
-                >
-                  {t('View Pricing')}
-                </Button>
-                {renderDocsButton()}
-              </>
-            )}
-          </div>
-
-          {/* Supported Apps (参考图二样式，进行卡片化和信息扩充设计，增加视觉高度) */}
-          <div
-            className='landing-animate-fade-up mt-10 w-full max-w-xl opacity-0'
-            style={{ animationDelay: '240ms' }}
-          >
-            <div className='mb-4 flex flex-col gap-1'>
-              <span className='text-muted-foreground/50 text-[10px] font-bold tracking-[0.15em] uppercase'>
-                {t('Supported Applications')}
+      {/* Hero Upper Content */}
+      <div className='mx-auto max-w-[1220px] px-6 pt-20 pb-10 md:pt-28 md:pb-14'>
+        <div className='grid grid-cols-1 items-center gap-10 lg:grid-cols-12'>
+          {/* Left 6 Cols: Technical Eyebrow, Headline, Actions, Supported Apps */}
+          <div className='flex flex-col items-start text-left lg:col-span-6'>
+            <div className='landing-animate-fade-up mb-5 flex items-center gap-2.5 font-mono text-xs'>
+              <span
+                aria-hidden='true'
+                className='bg-info size-1.5 rounded-full'
+              />
+              <span className='text-info font-medium'>
+                {t('AI Application Infrastructure Foundation')}
               </span>
-              <p className='text-muted-foreground/60 text-xs leading-relaxed'>
-                {t(
-                  'Supports one-click configuration and perfectly adapts to NewAPI multi-protocol configuration.'
-                )}
-              </p>
+              <span className='text-muted-foreground/50' aria-hidden='true'>
+                ·
+              </span>
+              <span className='text-muted-foreground'>TLS 1.3 · SSE</span>
             </div>
-            <div className='flex flex-wrap items-center gap-3'>
-              {/* Cherry Studio */}
+
+            <h1
+              className='landing-animate-fade-up text-foreground text-[clamp(2.35rem,4.6vw,3.5rem)] leading-[1.13] font-semibold tracking-[-0.02em]'
+              style={{ animationDelay: '50ms' }}
+            >
+              {t('Unified API Gateway for')}
+              <br />
+              {t('Vast Range of AI Models')}
+            </h1>
+
+            <p
+              className='landing-animate-fade-up text-muted-foreground mt-5 max-w-[470px] text-base leading-[1.68] opacity-0'
+              style={{ animationDelay: '100ms' }}
+            >
+              {t(
+                'Access a vast selection of models via a standard, unified API protocol. Power AI applications, manage digital assets, and connect the Future.'
+              )}
+            </p>
+
+            {/* Primary & Secondary Actions (preserving Docs button) */}
+            <div
+              className='landing-animate-fade-up mt-8 flex flex-wrap items-center gap-3 opacity-0'
+              style={{ animationDelay: '150ms' }}
+            >
+              {props.isAuthenticated ? (
+                <>
+                  <Button
+                    className='group h-11 rounded-[10px] px-6 text-sm font-medium shadow-[0_8px_24px_-6px_color-mix(in_oklch,var(--primary)_45%,transparent)]'
+                    render={<Link to='/dashboard' />}
+                  >
+                    {t('Go to Dashboard')}
+                    <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
+                  </Button>
+                  {renderDocsButton()}
+                </>
+              ) : (
+                <>
+                  <Button
+                    className='group h-11 rounded-[10px] px-6 text-sm font-medium shadow-[0_8px_24px_-6px_color-mix(in_oklch,var(--primary)_45%,transparent)]'
+                    render={<Link to='/sign-up' />}
+                  >
+                    {t('Get Started')}
+                    <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
+                  </Button>
+                  <Button
+                    variant='outline'
+                    className='border-border/70 bg-card/60 hover:border-primary/40 hover:bg-muted/60 h-11 rounded-[10px] px-5 text-sm font-medium'
+                    render={<Link to='/pricing' />}
+                  >
+                    {t('View Pricing')}
+                  </Button>
+                  {renderDocsButton()}
+                </>
+              )}
+            </div>
+
+            {/* Preserved Supported Applications Strip (Cherry Studio & CC Switch external links) */}
+            <div
+              className='landing-animate-fade-up border-border/60 mt-8 flex w-full max-w-[470px] flex-wrap items-center gap-2.5 border-t pt-5 opacity-0'
+              style={{ animationDelay: '200ms' }}
+            >
+              <span className='text-muted-foreground mr-1 text-xs font-medium'>
+                {t('Supported Applications')}:
+              </span>
               <a
                 href='https://cherry-ai.com'
                 target='_blank'
                 rel='noopener noreferrer'
-                className='group border-border/40 bg-muted/15 text-foreground/80 hover:border-border hover:bg-muted/30 hover:text-foreground flex items-center gap-3 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[0_1px_2.5px_rgba(0,0,0,0.01)] backdrop-blur-xs transition-all duration-300 hover:scale-[1.02]'
+                className='border-border/60 bg-card/70 text-foreground/85 hover:border-primary/40 hover:text-foreground inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors'
               >
-                <CherryStudio.Color size={24} className='shrink-0' />
+                <CherryStudio.Color size={16} className='shrink-0' />
                 <span>Cherry Studio</span>
               </a>
-
-              {/* CC Switch */}
               <a
                 href='https://ccswitch.io'
                 target='_blank'
                 rel='noopener noreferrer'
-                className='group border-border/40 bg-muted/15 text-foreground/80 hover:border-border hover:bg-muted/30 hover:text-foreground flex items-center gap-3 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[0_1px_2.5px_rgba(0,0,0,0.01)] backdrop-blur-xs transition-all duration-300 hover:scale-[1.02]'
+                className='border-border/60 bg-card/70 text-foreground/85 hover:border-primary/40 hover:text-foreground inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors'
               >
-                <img
-                  src='https://ccswitch.io/favicon.png'
-                  alt='CC Switch'
-                  className='size-6 shrink-0 rounded-md object-contain'
-                  onError={(e) => {
-                    // Fallback to a styled text avatar if the remote favicon fails to load in sandbox or local environments
-                    e.currentTarget.style.display = 'none'
-                    const fallback = e.currentTarget.nextSibling as HTMLElement
-                    if (fallback) fallback.style.display = 'flex'
-                  }}
-                />
-                <span
-                  style={{ display: 'none' }}
-                  className='size-6 shrink-0 items-center justify-center rounded-md bg-blue-500/10 text-[10px] font-bold text-blue-600 dark:bg-blue-400/10 dark:text-blue-400'
-                >
-                  CC
-                </span>
+                {ccFaviconFailed ? (
+                  <span className='bg-primary/12 text-primary flex size-4 shrink-0 items-center justify-center rounded text-[9px] font-bold'>
+                    CC
+                  </span>
+                ) : (
+                  <img
+                    src='https://ccswitch.io/favicon.png'
+                    alt='CC Switch'
+                    className='size-4 shrink-0 rounded object-contain'
+                    onError={() => setCcFaviconFailed(true)}
+                  />
+                )}
                 <span>CC Switch</span>
               </a>
-
-              {/* "更多" */}
-              <div className='group border-border/40 bg-muted/15 text-foreground/55 hover:border-border hover:bg-muted/30 hover:text-foreground flex cursor-default items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[0_1px_2.5px_rgba(0,0,0,0.01)] backdrop-blur-xs transition-all duration-300 hover:scale-[1.02]'>
-                <MoreIcon />
-                <span>{t('More Apps')}</span>
-              </div>
+              <span className='text-muted-foreground text-xs'>
+                {t('More Apps')}
+              </span>
             </div>
           </div>
-        </div>
 
-        {/* Right Column: Hero Terminal API Demo */}
+          {/* Right 6 Cols: Live HUD Telemetry Pins aligned to Fiber Routing Canvas */}
+          <div
+            className='relative hidden h-[360px] lg:col-span-6 lg:block'
+            aria-hidden='true'
+          >
+            {/* Core Hub Label */}
+            <div className='border-primary/45 bg-card/90 absolute top-[41%] left-[34%] flex flex-col items-center rounded-xl border px-3.5 py-2 text-center shadow-lg backdrop-blur-md'>
+              <span className='text-info font-mono text-[10px] font-medium'>
+                CORE ROUTER
+              </span>
+              <span className='text-foreground mt-0.5 text-xs font-semibold'>
+                {t('Gateway Core')}
+              </span>
+              <span className='text-success mt-0.5 font-mono text-[11px] tabular-nums'>
+                14.8k req/s
+              </span>
+            </div>
+
+            {HUD_NODES.map((node, idx) => (
+              <div
+                key={node.name}
+                className={cn(
+                  'bg-card/90 absolute flex items-center gap-2.5 rounded-lg border px-3 py-1.5 font-mono text-xs shadow-md backdrop-blur-md transition-opacity',
+                  node.borderClass,
+                  node.posClass,
+                  idx === activeLane ? 'opacity-100' : 'opacity-80'
+                )}
+              >
+                <span className={cn('size-2 rounded-full', node.dotClass)} />
+                <span className='text-foreground font-medium'>{node.name}</span>
+                <span className='text-muted-foreground tabular-nums'>
+                  {node.latency}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Rising Full-Width Interactive Multi-Protocol Gateway Console */}
+      <div className='mx-auto max-w-[1220px] px-4 pb-20 sm:px-6 md:pb-24'>
         <div
-          className='landing-animate-fade-up flex w-full justify-center opacity-0 lg:col-span-6'
-          style={{ animationDelay: '320ms' }}
+          className='landing-animate-fade-up opacity-0'
+          style={{ animationDelay: '220ms' }}
         >
-          <HeroTerminalDemo className='mt-8 lg:mt-0' />
+          <HeroTerminalDemo
+            activeIndex={activeLane}
+            onActiveIndexChange={setActiveLane}
+          />
         </div>
       </div>
     </section>

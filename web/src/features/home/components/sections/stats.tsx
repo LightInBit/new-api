@@ -16,113 +16,197 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useRef, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
-interface CounterProps {
-  end: number
-  suffix?: string
-  prefix?: string
-  duration?: number
-  decimals?: number
-}
-
-function Counter(props: CounterProps) {
-  const { end, suffix = '', prefix = '', duration = 1600, decimals = 0 } = props
-  const ref = useRef<HTMLSpanElement>(null)
-  const startedRef = useRef(false)
-
-  const formatValue = useCallback(
-    (v: number) =>
-      decimals > 0 ? v.toFixed(decimals) : Math.round(v).toLocaleString(),
-    [decimals]
-  )
-
-  const animate = useCallback(() => {
-    const el = ref.current
-    if (!el) return
-    const start = performance.now()
-    const step = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1)
-      const eased = 1 - Math.pow(1 - progress, 3)
-      el.textContent = `${prefix}${formatValue(eased * end)}${suffix}`
-      if (progress < 1) requestAnimationFrame(step)
-    }
-    requestAnimationFrame(step)
-  }, [end, duration, prefix, suffix, formatValue])
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (mq.matches) {
-      el.textContent = `${prefix}${formatValue(end)}${suffix}`
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !startedRef.current) {
-          startedRef.current = true
-          animate()
-          observer.unobserve(el)
-        }
-      },
-      { threshold: 0.5 }
-    )
-
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [animate, end, prefix, suffix, formatValue])
-
-  return (
-    <span ref={ref} className='tabular-nums'>
-      {prefix}0{suffix}
-    </span>
-  )
-}
+import { cn } from '@/lib/utils'
 
 interface StatsProps {
   className?: string
 }
 
-interface StatItem {
-  end: number
-  suffix: string
-  label: string
-  decimals?: number
-}
+const UPSTREAM_ITEMS = [
+  'OpenAI · GPT-5',
+  'Anthropic · Claude 4',
+  'Google · Gemini 2.5',
+  'DeepSeek · R1/V3',
+  'Qwen · Max',
+  'Doubao · Seed',
+  'AWS Bedrock',
+  'Vertex AI',
+] as const
 
-export function Stats(_props: StatsProps) {
+const CLIENT_ITEMS: ReadonlyArray<{ name: string; href?: string }> = [
+  { name: 'Cherry Studio', href: 'https://cherry-ai.com' },
+  { name: 'CC Switch', href: 'https://ccswitch.io' },
+  { name: 'Cline / Roo' },
+  { name: 'Dify Workflow' },
+  { name: 'OpenWebUI' },
+  { name: 'LobeHub' },
+  { name: 'Cursor / Continue' },
+  { name: 'LangChain / SDK' },
+]
+
+export function Stats(props: StatsProps) {
   const { t } = useTranslation()
 
-  const stats: StatItem[] = [
-    { end: 50, suffix: '+', label: t('upstream services integrated') },
-    { end: 100, suffix: '+', label: t('model billing support') },
-    { end: 50, suffix: '+', label: t('compatible API routes') },
-    { end: 10, suffix: '+', label: t('scheduling controls') },
+  const metrics = [
+    {
+      value: '50',
+      suffix: '+',
+      tag: 'NODES',
+      label: t('upstream services integrated'),
+      accentText: 'text-primary',
+      barClass: 'bg-primary',
+      filledBars: 3,
+    },
+    {
+      value: '100',
+      suffix: '+',
+      tag: 'MODELS',
+      label: t('model billing support'),
+      accentText: 'text-info',
+      barClass: 'bg-info',
+      filledBars: 4,
+    },
+    {
+      value: '50',
+      suffix: '+',
+      tag: 'ROUTES',
+      label: t('compatible API routes'),
+      accentText: 'text-brand-gold',
+      barClass: 'bg-brand-gold',
+      filledBars: 3,
+    },
+    {
+      value: '10',
+      suffix: '+',
+      tag: 'POLICIES',
+      label: t('scheduling controls'),
+      accentText: 'text-success',
+      barClass: 'bg-success',
+      filledBars: 2,
+    },
   ]
 
   return (
-    <div className='border-border/40 bg-muted/10 relative z-10 border-y'>
-      <div className='mx-auto max-w-6xl px-6 py-10 md:py-12'>
-        <div className='grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-12'>
-          {stats.map((s) => (
-            <div
-              key={s.label}
-              className='flex flex-col items-center text-center'
-            >
-              <span className='text-2xl font-bold tracking-tight md:text-3xl'>
-                <Counter end={s.end} suffix={s.suffix} decimals={s.decimals} />
+    <section
+      className={cn(
+        'border-border/60 bg-card/50 relative z-10 border-y',
+        props.className
+      )}
+    >
+      <div className='mx-auto max-w-[1220px] px-6 py-12 md:py-14'>
+        <div className='grid grid-cols-1 items-center gap-10 lg:grid-cols-12'>
+          {/* Left 5 Cols: Asymmetric 2x2 Precision Telemetry Cluster */}
+          <div className='grid grid-cols-2 gap-x-8 gap-y-7 lg:col-span-5'>
+            {metrics.map((metric) => (
+              <div key={metric.tag}>
+                <div className='flex items-baseline gap-1'>
+                  <span className='text-foreground font-mono text-[30px] leading-none font-medium tracking-tight tabular-nums md:text-[34px]'>
+                    {metric.value}
+                  </span>
+                  <span
+                    className={cn(
+                      'font-mono text-lg font-medium',
+                      metric.accentText
+                    )}
+                  >
+                    {metric.suffix}
+                  </span>
+                  <span className='text-muted-foreground/70 ml-auto font-mono text-[10px]'>
+                    {metric.tag}
+                  </span>
+                </div>
+                <div className='mt-2.5 flex gap-1' aria-hidden='true'>
+                  {[0, 1, 2, 3].map((seg) => (
+                    <span
+                      key={seg}
+                      className={cn(
+                        'h-1 flex-1 rounded-full',
+                        metric.barClass,
+                        seg < metric.filledBars ? 'opacity-100' : 'opacity-25'
+                      )}
+                    />
+                  ))}
+                </div>
+                <div className='text-muted-foreground mt-2 text-xs'>
+                  {metric.label}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Right 7 Cols: Dual-Track Ecosystem Stream */}
+          <div className='border-border/60 min-w-0 border-t pt-8 lg:col-span-7 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10'>
+            <div className='mb-4 flex items-center justify-between font-mono text-[11px]'>
+              <span className='text-muted-foreground'>
+                {t('Connected Upstreams & Clients')}
               </span>
-              <span className='text-muted-foreground mt-1.5 text-xs'>
-                {s.label}
+              <span className='text-success flex items-center gap-1.5'>
+                <span className='bg-success size-1.5 rounded-full' />
+                {t('Live Sync')}
               </span>
             </div>
-          ))}
+
+            <div className='home-marquee-mask space-y-3 overflow-hidden'>
+              {/* Row 1: Upstream AI Providers */}
+              <div className='home-marquee-left gap-2.5'>
+                {[0, 1].map((dup) => (
+                  <div
+                    key={dup}
+                    aria-hidden={dup === 1 || undefined}
+                    className='flex items-center gap-2.5 pr-2.5 font-mono text-xs'
+                  >
+                    {UPSTREAM_ITEMS.map((item) => (
+                      <span
+                        key={`${dup}-${item}`}
+                        className='border-border/60 bg-background/80 text-foreground rounded-lg border px-3 py-1.5 whitespace-nowrap'
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+
+              {/* Row 2: Ecosystem Clients */}
+              <div className='home-marquee-right gap-2.5'>
+                {[0, 1].map((dup) => (
+                  <div
+                    key={dup}
+                    aria-hidden={dup === 1 || undefined}
+                    className='flex items-center gap-2.5 pr-2.5 text-xs'
+                  >
+                    {CLIENT_ITEMS.map((item) => {
+                      if (item.href && dup === 0) {
+                        return (
+                          <a
+                            key={`${dup}-${item.name}`}
+                            href={item.href}
+                            target='_blank'
+                            rel='noopener noreferrer'
+                            className='border-border/60 bg-muted/40 text-muted-foreground hover:border-primary/40 hover:text-foreground rounded-lg border px-3 py-1.5 whitespace-nowrap transition-colors'
+                          >
+                            {item.name}
+                          </a>
+                        )
+                      }
+                      return (
+                        <span
+                          key={`${dup}-${item.name}`}
+                          className='border-border/60 bg-muted/40 text-muted-foreground rounded-lg border px-3 py-1.5 whitespace-nowrap'
+                        >
+                          {item.name}
+                        </span>
+                      )
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   )
 }
