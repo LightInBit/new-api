@@ -18,7 +18,6 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { Construction } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { EmptyState } from '@/components/empty-state'
@@ -29,86 +28,6 @@ import { isHttpUrl, isLikelyHtml } from '@/lib/content-format'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
 import { getAboutContent } from './api'
-
-function EmptyAboutState() {
-  const { t } = useTranslation()
-  const [currentYear] = useState(() => new Date().getFullYear())
-
-  return (
-    <div className='space-y-6 text-center'>
-      <EmptyState
-        icon={Construction}
-        title={t('No About Content Set')}
-        description={t(
-          'The administrator has not configured any about content yet. You can set it in the settings page, supporting HTML or URL.'
-        )}
-        className='min-h-0 p-0 [&_[data-slot=empty-header]]:max-w-lg [&_[data-slot=empty-icon]]:size-12 [&_[data-slot=empty-title]]:text-xl'
-      />
-      <div className='space-y-3 border-t pt-6 text-sm leading-relaxed'>
-        <p>
-          {t('New API Project Repository:')}{' '}
-          <a
-            href='https://github.com/QuantumNous/new-api'
-            target='_blank'
-            rel='noopener noreferrer'
-            className='text-primary hover:underline'
-          >
-            {t('https://github.com/QuantumNous/new-api')}
-          </a>
-        </p>
-        <p className='text-muted-foreground'>
-          <a
-            href='https://github.com/QuantumNous/new-api'
-            target='_blank'
-            rel='noopener noreferrer'
-            className='text-primary hover:underline'
-          >
-            {t('NewAPI')}
-          </a>{' '}
-          © {currentYear}{' '}
-          <a
-            href='https://github.com/QuantumNous'
-            target='_blank'
-            rel='noopener noreferrer'
-            className='text-primary hover:underline'
-          >
-            {t('QuantumNous')}
-          </a>{' '}
-          {t('| Based on')}{' '}
-          <a
-            href='https://github.com/songquanpeng/one-api'
-            target='_blank'
-            rel='noopener noreferrer'
-            className='text-primary hover:underline'
-          >
-            {t('One API')}
-          </a>{' '}
-          © 2023{' '}
-          <a
-            href='https://github.com/songquanpeng'
-            target='_blank'
-            rel='noopener noreferrer'
-            className='text-primary hover:underline'
-          >
-            {t('JustSong')}
-          </a>
-        </p>
-        <p className='text-muted-foreground'>
-          {t('This project must be used in compliance with the')}{' '}
-          <a
-            href='https://github.com/QuantumNous/new-api/blob/main/LICENSE'
-            target='_blank'
-            rel='noopener noreferrer'
-            className='text-primary hover:underline'
-          >
-            {t('AGPL v3.0 License')}
-          </a>
-          .
-        </p>
-      </div>
-    </div>
-  )
-}
 
 export function About() {
   const { t } = useTranslation()
@@ -127,7 +46,14 @@ export function About() {
   if (!hasContent) {
     return (
       <DocumentPage title={t('About')}>
-        <EmptyAboutState />
+        <EmptyState
+          icon={Construction}
+          title={t('No About Content Set')}
+          description={t(
+            'The administrator has not configured any about content yet. You can set it in the settings page, supporting HTML or URL.'
+          )}
+          className='min-h-0 p-0 [&_[data-slot=empty-header]]:max-w-lg [&_[data-slot=empty-icon]]:size-12 [&_[data-slot=empty-title]]:text-xl'
+        />
       </DocumentPage>
     )
   }
