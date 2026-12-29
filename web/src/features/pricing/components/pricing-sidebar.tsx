@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ChevronDown, RotateCcw } from 'lucide-react'
+import { ChevronDown, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { memo, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -96,7 +96,7 @@ function FilterChip(props: {
       size='sm'
       onClick={props.onClick}
       aria-pressed={props.active}
-      className='h-auto max-w-full gap-1.5 px-2 py-1 text-xs'
+      className='border-border/80 hover:border-primary/40 aria-pressed:border-primary/40 aria-pressed:bg-accent aria-pressed:text-accent-foreground h-auto max-w-full gap-1.5 rounded-lg px-2 py-1.5 text-xs shadow-none'
       title={props.option.label}
     >
       {props.option.icon && (
@@ -104,14 +104,7 @@ function FilterChip(props: {
       )}
       <span className='truncate'>{props.option.label}</span>
       {(props.option.suffix || props.option.count != null) && (
-        <span
-          className={cn(
-            'rounded-md px-1.5 py-0.5 text-[12px]',
-            props.active
-              ? 'bg-background text-foreground'
-              : 'bg-muted text-muted-foreground'
-          )}
-        >
+        <span className='text-muted-foreground shrink-0 font-mono text-[11px] tabular-nums'>
           {props.option.suffix ?? props.option.count}
         </span>
       )}
@@ -123,10 +116,10 @@ function FilterSection(props: FilterSectionProps) {
   return (
     <Collapsible
       defaultOpen
-      className='border-border/70 border-b pb-3 last:border-b-0'
+      className='border-border/70 border-b pb-4 last:border-b-0 last:pb-0'
     >
-      <CollapsibleTrigger className='group flex w-full items-center justify-between py-2.5 text-left'>
-        <span className='text-foreground text-sm font-semibold'>
+      <CollapsibleTrigger className='group flex w-full items-center justify-between py-3 text-left'>
+        <span className='text-foreground text-[13px] font-medium'>
           {props.title}
         </span>
         <ChevronDown className='text-muted-foreground size-4 transition-transform group-data-[panel-open]:rotate-180' />
@@ -265,14 +258,17 @@ export const PricingSidebar = memo(function PricingSidebar(
   ]
 
   return (
-    <aside className={cn('bg-card rounded-xl border p-3', props.className)}>
-      <div className='mb-2.5 flex items-center justify-between gap-2'>
-        <div>
-          <h2 className='text-foreground text-sm font-bold'>{t('Filter')}</h2>
-          <p className='text-muted-foreground mt-1 text-xs'>
-            {t('Refine models by provider, group, type, and tags.')}
-          </p>
-        </div>
+    <aside
+      className={cn(
+        'border-border/80 bg-card/80 rounded-2xl border px-4 pb-5',
+        props.className
+      )}
+    >
+      <div className='border-border/70 flex min-h-14 items-center justify-between gap-2 border-b'>
+        <h2 className='text-foreground flex items-center gap-2 text-sm font-semibold'>
+          <SlidersHorizontal aria-hidden className='text-primary size-4' />
+          {t('Filter')}
+        </h2>
         <Button
           type='button'
           variant='ghost'
@@ -287,12 +283,12 @@ export const PricingSidebar = memo(function PricingSidebar(
       </div>
 
       {props.hasActiveFilters && (
-        <Badge variant='secondary' className='mb-3'>
+        <Badge variant='secondary' className='mt-3'>
           {t('Filters active')}
         </Badge>
       )}
 
-      <div className='space-y-1'>
+      <div className='flex flex-col gap-1'>
         <FilterSection
           title={t('Groups')}
           value={props.groupFilter}

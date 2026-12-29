@@ -289,6 +289,24 @@ describe('model cards', () => {
     expect(onClick).toHaveBeenCalledWith(name)
   })
 
+  it('lets the details action wrap below performance metrics in narrow cards', () => {
+    render(
+      <ModelCard
+        model={pricingModel()}
+        onClick={vi.fn()}
+        perf={{ avg_latency_ms: 1200, avg_tps: 1234, success_rate: 100 }}
+      />
+    )
+    const metrics = screen.getByLabelText(
+      'Performance metrics for the last 24 hours'
+    )
+    expect(metrics).toHaveClass('flex-wrap')
+    expect(
+      within(metrics).getByRole('button', { name: 'Details' })
+    ).toBeVisible()
+    expect(within(metrics).getByText('100.00%')).toBeVisible()
+  })
+
   it('shows missing values without placeholder bars when metrics are unavailable', () => {
     render(<ModelCard model={pricingModel()} onClick={vi.fn()} />)
     const metrics = screen.getByLabelText(

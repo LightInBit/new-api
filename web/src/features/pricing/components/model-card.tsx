@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ChevronRight } from 'lucide-react'
+import { ArrowUpRight, Tags } from 'lucide-react'
 import { memo, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -277,21 +277,21 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   }
 
   return (
-    <Card className='hover:ring-foreground/20 h-full min-w-0 gap-3 transition-colors'>
+    <Card className='ring-border/90 hover:ring-primary/40 focus-within:ring-primary/50 h-full min-w-0 gap-3 rounded-2xl transition-shadow hover:shadow-md'>
       <CardHeader className='flex flex-row items-start gap-3'>
         <div
           aria-hidden
-          className='bg-muted/50 flex size-10 shrink-0 items-center justify-center rounded-lg'
+          className='border-border/70 bg-background flex size-11 shrink-0 items-center justify-center rounded-xl border'
         >
           {modelIcon || (
-            <span className='text-muted-foreground text-sm font-bold'>
+            <span className='text-primary font-mono text-lg font-medium'>
               {initial}
             </span>
           )}
         </div>
         <div className='min-w-0 flex-1'>
           <h3
-            className='line-clamp-2 font-mono text-[15px] leading-snug font-semibold [overflow-wrap:anywhere]'
+            className='line-clamp-2 text-base leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]'
             title={props.model.model_name}
           >
             {props.model.model_name}
@@ -313,7 +313,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         />
       </CardHeader>
       <CardContent className='flex flex-1 flex-col gap-3'>
-        <div className='flex min-w-0 flex-col gap-1.5'>
+        <div className='flex min-w-0 flex-col gap-2'>
           <p className='text-muted-foreground line-clamp-2 text-[13px] leading-5 break-words'>
             {props.model.description || t('No description available.')}
           </p>
@@ -323,7 +323,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
               aria-label={t('Tags')}
               className='text-muted-foreground flex min-w-0 items-baseline gap-1.5 text-xs'
             >
-              <span className='shrink-0'>{t('Tags')}</span>
+              <Tags aria-hidden className='size-3.5 shrink-0 self-center' />
               <span className='truncate' title={tags.join(', ')}>
                 {tags.slice(0, 2).join(', ')}
               </span>
@@ -338,7 +338,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         <div
           role='group'
           aria-label={t('Pricing')}
-          className='mt-auto flex min-w-0 flex-col gap-1.5'
+          className='bg-muted/55 mt-auto flex min-w-0 flex-col gap-2 rounded-xl p-3 [overflow-wrap:anywhere]'
         >
           <ModelBillingModeBadge model={model} appearance='caption' />
           {dynamicSummary?.providerCount && (
@@ -350,7 +350,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
                 ` · ${t('Not configured for some providers')}`}
             </span>
           )}
-          <div className='grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] gap-x-3 gap-y-2'>
+          <div className='grid grid-cols-[repeat(auto-fit,minmax(76px,1fr))] gap-x-2 gap-y-2'>
             {priceSummary}
           </div>
         </div>
@@ -407,15 +407,16 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
       <CardFooter className='mt-auto border-0 bg-transparent pt-0'>
         <ModelPerfBadge
           perf={props.perf}
-          className='border-border/60 border-t pt-2'
+          className='border-border/70 flex-wrap gap-2 border-t pt-3'
         >
           <Button
             variant='ghost'
             size='sm'
+            className='text-primary ml-auto gap-1 px-1'
             onClick={() => props.onClick(props.model.model_name || '')}
           >
             {t('Details')}
-            <ChevronRight aria-hidden className='size-3.5' />
+            <ArrowUpRight aria-hidden className='size-3.5' />
           </Button>
         </ModelPerfBadge>
       </CardFooter>

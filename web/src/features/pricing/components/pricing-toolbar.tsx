@@ -103,7 +103,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
   ]
 
   return (
-    <div className='bg-card rounded-xl border p-3'>
+    <div className='border-border/80 bg-card/85 rounded-2xl border p-3 sm:px-4'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <div className='flex items-center gap-2'>
           <Button
@@ -123,20 +123,20 @@ export function PricingToolbar(props: PricingToolbarProps) {
           </Button>
 
           <div className='text-muted-foreground flex items-baseline gap-1 text-sm'>
-            <span className='text-foreground font-semibold tabular-nums'>
+            <span className='text-foreground font-mono text-base font-semibold tabular-nums'>
               {props.filteredCount.toLocaleString()}
             </span>
             <span>{props.filteredCount === 1 ? t('model') : t('models')}</span>
             {props.totalCount != null &&
               props.filteredCount !== props.totalCount && (
-                <span className='text-muted-foreground/60 text-xs'>
+                <span className='text-muted-foreground font-mono text-xs'>
                   / {props.totalCount.toLocaleString()}
                 </span>
               )}
           </div>
         </div>
 
-        <div className='flex min-w-0 flex-wrap items-center gap-2'>
+        <div className='flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between'>
           <ToggleGroup
             value={[props.showRechargePrice ? 'recharge' : 'standard']}
             onValueChange={(values) => {
@@ -160,6 +160,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
             }}
             variant='outline'
             size='sm'
+            className='font-mono'
             aria-label={t('Token unit')}
           >
             <ToggleGroupItem value='M'>/1M</ToggleGroupItem>
@@ -173,12 +174,14 @@ export function PricingToolbar(props: PricingToolbarProps) {
                   type='button'
                   variant='outline'
                   size='sm'
-                  className='h-8 gap-1.5 px-3 text-xs'
+                  className='h-8 max-w-full gap-1.5 px-3 text-xs'
                 />
               }
             >
               <ArrowUpDown className='size-3.5' />
-              <span>{sortLabels[props.sortBy as SortOption] || t('Sort')}</span>
+              <span className='truncate'>
+                {sortLabels[props.sortBy as SortOption] || t('Sort')}
+              </span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end' className='w-44'>
               {sortGroups.map((group, index) => (

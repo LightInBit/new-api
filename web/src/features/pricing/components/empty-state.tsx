@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { EmptyState as SharedEmptyState } from '@/components/empty-state'
 import { Button } from '@/components/ui/button'
 
 export interface EmptyStateProps {
@@ -31,28 +32,31 @@ export function EmptyState(props: EmptyStateProps) {
   const { t } = useTranslation()
   const hasSearch = Boolean(props.searchQuery?.trim())
 
+  const canReset = props.hasActiveFilters || hasSearch
+  let description: string | undefined
+  if (hasSearch) {
+    description = t(
+      'No results for "{{query}}". Try adjusting your search or filters.',
+      { query: props.searchQuery }
+    )
+  } else if (props.hasActiveFilters) {
+    description = t('No models match your current filters.')
+  }
+
   return (
-    <div className='flex min-h-[320px] flex-col items-center justify-center rounded-lg border border-dashed px-6 py-12 text-center'>
-      <Search className='text-muted-foreground/40 mb-3 size-10' />
-
-      <h3 className='text-foreground mb-1 text-base font-semibold'>
-        {t('No models found')}
-      </h3>
-
-      <p className='text-muted-foreground mb-5 max-w-xs text-sm'>
-        {hasSearch
-          ? t(
-              'No results for "{{query}}". Try adjusting your search or filters.',
-              { query: props.searchQuery }
-            )
-          : t('No models match your current filters.')}
-      </p>
-
-      {(props.hasActiveFilters || hasSearch) && (
-        <Button variant='outline' size='sm' onClick={props.onClearFilters}>
-          {t('Clear all filters')}
-        </Button>
-      )}
-    </div>
+    <SharedEmptyState
+      bordered
+      icon={Search}
+      className='border-border/80 bg-card/80 [&_[data-slot=empty-icon]]:bg-accent [&_[data-slot=empty-icon]]:text-primary min-h-80 rounded-2xl border-solid [overflow-wrap:anywhere] [&_[data-slot=empty-icon]]:size-12 [&_[data-slot=empty-icon]]:rounded-xl'
+      title={canReset ? t('No models found') : t('No models available')}
+      description={description}
+      action={
+        canReset ? (
+          <Button variant='outline' size='sm' onClick={props.onClearFilters}>
+            {t('Clear all filters')}
+          </Button>
+        ) : undefined
+      }
+    />
   )
 }

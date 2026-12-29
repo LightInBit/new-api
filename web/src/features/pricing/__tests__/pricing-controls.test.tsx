@@ -20,6 +20,8 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
+import { EmptyState } from '../components/empty-state'
+import { PricingHeader } from '../components/pricing-header'
 import { PricingSidebar } from '../components/pricing-sidebar'
 import {
   PricingToolbar,
@@ -60,6 +62,88 @@ function toolbarProps(): PricingToolbarProps {
     onClearFilters: vi.fn(),
   }
 }
+
+describe('model square header', () => {
+  it('reserves the illustration column for wide screens', () => {
+    render(
+      <PricingHeader
+        value=''
+        onChange={vi.fn()}
+        onClear={vi.fn()}
+        modelCount={3}
+      />
+    )
+    const header = screen.getByRole('banner')
+    expect(header).toHaveClass('lg:grid-cols-2')
+    expect(within(header).getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Model Square'
+    )
+    expect(header.querySelector(':scope > svg[aria-hidden=true]')).toHaveClass(
+      'hidden',
+      'lg:block'
+    )
+  })
+
+  it('keeps keyboard search focused as the model count loads', async () => {
+    const user = userEvent.setup()
+    const props = { value: '', onChange: vi.fn(), onClear: vi.fn() }
+    const { rerender } = render(<PricingHeader {...props} />)
+    expect(screen.queryByText(/models enabled/)).not.toBeInTheDocument()
+
+    const input = screen.getByRole('textbox', { name: 'Search models' })
+    await user.keyboard('{Control>}k{/Control}')
+    expect(input).toHaveFocus()
+    await user.keyboard('g')
+    expect(props.onChange).toHaveBeenCalledWith('g')
+    rerender(<PricingHeader {...props} value='g' modelCount={0} />)
+    expect(screen.getByText(/0 models enabled/)).toBeVisible()
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue('g')
+    await user.keyboard('{Escape}')
+    expect(input).not.toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(props.onClear).toHaveBeenCalledOnce()
+  })
+})
+
+describe('model square empty results', () => {
+  it('shows no reset action when the catalog has no models', () => {
+    render(<EmptyState hasActiveFilters={false} onClearFilters={vi.fn()} />)
+    expect(screen.getByText('No models available')).toBeVisible()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    {
+      hasActiveFilters: true,
+      searchQuery: '',
+      message: 'No models match your current filters.',
+    },
+    {
+      hasActiveFilters: false,
+      searchQuery: 'provider/long-model-name',
+      message: 'long-model-name',
+    },
+  ])(
+    'allows clearing unmatched filters with search "$searchQuery"',
+    async ({ hasActiveFilters, searchQuery, message }) => {
+      const user = userEvent.setup()
+      const clear = vi.fn()
+      render(
+        <EmptyState
+          hasActiveFilters={hasActiveFilters}
+          searchQuery={searchQuery}
+          onClearFilters={clear}
+        />
+      )
+      expect(screen.getByText(message, { exact: false })).toBeVisible()
+      await user.click(
+        screen.getByRole('button', { name: 'Clear all filters' })
+      )
+      expect(clear).toHaveBeenCalledOnce()
+    }
+  )
+})
 
 describe('pricing controls', () => {
   it.each<{

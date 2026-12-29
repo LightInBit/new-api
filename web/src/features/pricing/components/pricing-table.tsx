@@ -95,6 +95,8 @@ export function PricingTable(props: PricingTableProps) {
         emptyTitle={t('No Models Found')}
         emptyDescription={t('No models match your current filters.')}
         skeletonKeyPrefix='pricing-skeleton'
+        containerClassName='border-border/80 bg-card rounded-2xl'
+        tableHeaderClassName='bg-muted/60'
         applyHeaderSize
         getColumnClassName={(_columnId, kind) =>
           kind === 'header' ? 'text-muted-foreground font-medium' : undefined
@@ -103,7 +105,7 @@ export function PricingTable(props: PricingTableProps) {
           <DataTableRow
             key={row.id}
             row={row}
-            className='hover:bg-muted/30 cursor-pointer transition-colors'
+            className='hover:bg-accent/50 cursor-pointer transition-colors'
             onClick={() => handleRowClick(row.original)}
           />
         )}

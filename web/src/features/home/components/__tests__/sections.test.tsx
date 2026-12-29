@@ -189,23 +189,37 @@ describe('Home redesigned sections', () => {
     expect(screen.getByText('134 ms')).toBeTruthy()
   })
 
-  it('switches synchronized deployment workbench panels when selecting steps in HowItWorks', async () => {
+  it('keeps all previews in one desktop grid cell and exposes only the selected step', async () => {
     const user = userEvent.setup()
     await renderWithRouter(<HowItWorks />)
 
-    const step1 = await screen.findByRole('tab', { name: /Configure/i })
-    expect(step1.getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByText('channel-pool.config')).toBeTruthy()
+    const tabs = await screen.findAllByRole('tab')
+    const previews = [
+      'channel-pool.config',
+      'sdk/client.ts · git diff',
+      'audit-logs.stream',
+    ]
+    const panels = screen.getAllByRole('tabpanel', { hidden: true })
+    expect(panels).toHaveLength(previews.length)
+    for (const panel of panels) {
+      expect(panel.classList).toContain('lg:col-start-6')
+      expect(panel.classList).toContain('lg:row-start-1')
+    }
 
-    const step2 = screen.getByRole('tab', { name: /Connect/i })
-    await user.click(step2)
-    expect(step2.getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByText('sdk/client.ts · git diff')).toBeTruthy()
-
-    const step3 = screen.getByRole('tab', { name: /Monitor/i })
-    await user.click(step3)
-    expect(step3.getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByText('audit-logs.stream')).toBeTruthy()
+    for (const [index, title] of previews.entries()) {
+      const tab = tabs[index]
+      if (index > 0) await user.click(tab)
+      expect(screen.getByRole('tab', { selected: true })).toBe(tab)
+      const active = screen.getByRole('tabpanel')
+      expect(active.id).toBe(tab.getAttribute('aria-controls'))
+      expect(active.textContent).toContain(title)
+      for (const panel of panels) {
+        if (panel === active) continue
+        expect(panel.classList).toContain('hidden')
+        expect(panel.classList).toContain('lg:flex')
+        expect(panel.classList).toContain('lg:invisible')
+      }
+    }
   })
 
   it('renders CTA with Get Started and View Pricing links when unauthenticated', async () => {

@@ -126,8 +126,6 @@ export function HowItWorks() {
     },
   ]
 
-  const currentStage = steps[activeStep] ?? steps[0]
-
   return (
     <section className='border-border/60 relative z-10 border-t px-6 py-24 md:py-28'>
       <div className='mx-auto max-w-[1220px]'>
@@ -191,13 +189,18 @@ export function HowItWorks() {
             })}
           </div>
 
-          {/* Right 7 Cols: Synchronized Live Preview Stage */}
-          <div className='lg:col-span-7'>
+          {/* Share a desktop grid cell so the tallest preview sets the row height. */}
+          {steps.map((step, index) => (
             <div
+              key={step.id}
               role='tabpanel'
-              id={`home-step-panel-${currentStage.id}`}
-              aria-labelledby={`home-step-tab-${currentStage.id}`}
-              className='border-border/80 bg-card flex h-full flex-col overflow-hidden rounded-2xl border shadow-[0_24px_70px_-24px_rgba(15,23,42,0.14)] dark:border-white/[0.12] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)]'
+              id={`home-step-panel-${step.id}`}
+              aria-labelledby={`home-step-tab-${step.id}`}
+              aria-hidden={index !== activeStep}
+              className={cn(
+                'border-border/80 bg-card flex-col overflow-hidden rounded-2xl border shadow-[0_24px_70px_-24px_rgba(15,23,42,0.14)] lg:col-span-7 lg:col-start-6 lg:row-start-1 dark:border-white/[0.12] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)]',
+                index === activeStep ? 'flex' : 'hidden lg:invisible lg:flex'
+              )}
             >
               <div
                 aria-hidden='true'
@@ -209,14 +212,14 @@ export function HowItWorks() {
               />
               <div className='border-border/60 flex items-center justify-between border-b px-5 py-3 font-mono text-xs'>
                 <span className='text-foreground font-medium'>
-                  {currentStage.stageTitle}
+                  {step.stageTitle}
                 </span>
                 <span className='bg-info/12 text-info rounded px-2 py-0.5'>
-                  {currentStage.stageBadge}
+                  {step.stageBadge}
                 </span>
               </div>
 
-              {activeStep === 0 && (
+              {step.id === 'configure' && (
                 <div className='bg-muted/25 flex-1 p-5 font-mono text-xs dark:bg-black/25'>
                   <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
                     <span className='text-muted-foreground'>
@@ -265,7 +268,7 @@ export function HowItWorks() {
                 </div>
               )}
 
-              {activeStep === 1 && (
+              {step.id === 'connect' && (
                 <div className='bg-muted/25 flex-1 p-5 font-mono text-[12.5px] leading-[1.75] dark:bg-black/25'>
                   <div className='mb-3 flex items-center justify-between text-xs'>
                     <span className='text-muted-foreground'>
@@ -310,7 +313,7 @@ export function HowItWorks() {
                 </div>
               )}
 
-              {activeStep === 2 && (
+              {step.id === 'monitor' && (
                 <div className='bg-muted/25 flex-1 p-5 font-mono text-xs dark:bg-black/25'>
                   <div className='mb-4 flex items-center justify-between'>
                     <span className='text-muted-foreground'>
@@ -363,7 +366,7 @@ export function HowItWorks() {
                 </div>
               )}
             </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>
