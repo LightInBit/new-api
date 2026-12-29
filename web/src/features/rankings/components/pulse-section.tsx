@@ -24,6 +24,8 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { EmptyState } from '@/components/empty-state'
+import { Card } from '@/components/ui/card'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
@@ -42,16 +44,19 @@ export function PulseSection(props: PulseSectionProps) {
   const { t } = useTranslation()
 
   return (
-    <section className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
+    <section className='grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8'>
       <PulseCard
         title={t('Trending up')}
         description={t('Models climbing the leaderboard')}
-        icon={<TrendingUp className='size-4 text-emerald-500' />}
+        icon={<TrendingUp aria-hidden className='text-success size-5' />}
       >
         {props.movers.length === 0 ? (
-          <PulseEmpty label={t('No notable climbers right now')} />
+          <EmptyState
+            className='min-h-36'
+            title={t('No notable climbers right now')}
+          />
         ) : (
-          <ul>
+          <ul className='divide-border/60 divide-y'>
             {props.movers.map((row) => (
               <MoverRow key={row.model_name} row={row} intent='up' />
             ))}
@@ -62,12 +67,15 @@ export function PulseSection(props: PulseSectionProps) {
       <PulseCard
         title={t('Trending down')}
         description={t('Models losing positions')}
-        icon={<TrendingDown className='size-4 text-rose-500' />}
+        icon={<TrendingDown aria-hidden className='text-destructive size-5' />}
       >
         {props.droppers.length === 0 ? (
-          <PulseEmpty label={t('No notable drops right now')} />
+          <EmptyState
+            className='min-h-36'
+            title={t('No notable drops right now')}
+          />
         ) : (
-          <ul>
+          <ul className='divide-border/60 divide-y'>
             {props.droppers.map((row) => (
               <MoverRow key={row.model_name} row={row} intent='down' />
             ))}
@@ -85,59 +93,54 @@ function PulseCard(props: {
   children: React.ReactNode
 }) {
   return (
-    <div className='bg-card overflow-hidden rounded-lg border'>
-      <header className='border-b px-4 py-3'>
-        <h3 className='text-foreground inline-flex items-center gap-2 text-sm font-semibold'>
+    <Card className='border-border/80 gap-0 rounded-2xl border p-4 shadow-sm ring-0 sm:p-6'>
+      <header className='border-border/70 border-b pb-4'>
+        <h2 className='flex items-center gap-2 text-lg font-semibold tracking-tight'>
           {props.icon}
           {props.title}
-        </h3>
-        <p className='text-muted-foreground/80 mt-0.5 text-xs'>
+        </h2>
+        <p className='text-muted-foreground mt-1 text-[13px]'>
           {props.description}
         </p>
       </header>
-      <div className='py-1'>{props.children}</div>
-    </div>
-  )
-}
-
-function PulseEmpty(props: { label: string }) {
-  return (
-    <div className='text-muted-foreground/80 px-4 py-6 text-center text-xs'>
-      {props.label}
-    </div>
+      {props.children}
+    </Card>
   )
 }
 
 function MoverRow(props: { row: RankingMover; intent: 'up' | 'down' }) {
   return (
-    <li className='flex items-center gap-3 px-4 py-2'>
-      <span className='shrink-0'>{getLobeIcon(props.row.vendor_icon, 20)}</span>
+    <li className='flex items-center gap-3 py-3'>
+      <span
+        aria-hidden
+        className='border-border/70 bg-background flex size-9 shrink-0 items-center justify-center rounded-lg border'
+      >
+        {getLobeIcon(props.row.vendor_icon, 20)}
+      </span>
       <div className='min-w-0 flex-1'>
         <ModelLink
           modelName={props.row.model_name}
-          className='text-foreground block truncate font-mono text-xs font-medium'
+          className='block truncate font-medium'
         >
           {props.row.model_name}
         </ModelLink>
-        <p className='text-muted-foreground/80 truncate text-[11px]'>
+        <p className='text-muted-foreground mt-0.5 truncate text-xs'>
           #{props.row.current_rank} ·{' '}
-          <VendorLink vendor={props.row.vendor}>
-            {props.row.vendor.toLowerCase()}
-          </VendorLink>
+          <VendorLink vendor={props.row.vendor}>{props.row.vendor}</VendorLink>
         </p>
       </div>
       <span
         className={cn(
-          'inline-flex shrink-0 items-center gap-0.5 font-mono text-xs font-semibold tabular-nums',
+          'inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 font-mono text-xs font-semibold tabular-nums',
           props.intent === 'up'
-            ? 'text-emerald-600 dark:text-emerald-400'
-            : 'text-rose-600 dark:text-rose-400'
+            ? 'bg-success/10 text-emerald-700 dark:text-success'
+            : 'bg-destructive/10 text-destructive'
         )}
       >
         {props.intent === 'up' ? (
-          <ArrowUpRight className='size-3' />
+          <ArrowUpRight aria-hidden className='size-3.5' />
         ) : (
-          <ArrowDownRight className='size-3' />
+          <ArrowDownRight aria-hidden className='size-3.5' />
         )}
         {Math.abs(props.row.rank_delta)}
       </span>

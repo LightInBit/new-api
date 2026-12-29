@@ -17,77 +17,27 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { VChart } from '@visactor/react-vchart'
-import { PieChart } from 'lucide-react'
+import { useReducedMotion } from 'motion/react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { EmptyState } from '@/components/empty-state'
+import { Skeleton } from '@/components/ui/skeleton'
+import { toIntlLocale } from '@/i18n/languages'
+import { formatNumber } from '@/lib/format'
 import { useChartTheme } from '@/lib/use-chart-theme'
 import { VCHART_OPTION } from '@/lib/vchart'
 
-import { formatShare, formatTokens } from '../lib/format'
+import { formatTokens } from '../lib/format'
 import type { RankingPeriod, VendorRanking, VendorShareSeries } from '../types'
-import { VendorLink } from './entity-links'
+import { ModelLeaderboard } from './model-leaderboard'
 
 const PERIOD_DESCRIPTIONS: Record<RankingPeriod, string> = {
   today: 'Token share by model author across the last 24 hours',
-  week: 'Token share by model author across the past few weeks',
+  week: 'Token share by model author over the last 7 days',
   month: 'Token share by model author across the past month',
   year: 'Token share by model author across the past year',
 }
-
-/** Stable colour palette for vendors, used in both the share chart and the
- * legend dots. Falls back to a neutral palette for unknown vendors so that
- * future additions still render. */
-const VENDOR_COLOURS: Record<string, string> = {
-  OpenAI: '#10a37f',
-  Anthropic: '#d97757',
-  Google: '#4285f4',
-  DeepSeek: '#7c5cff',
-  Alibaba: '#ff9900',
-  xAI: '#1f2937',
-  Meta: '#1877f2',
-  Moonshot: '#ec4899',
-  Zhipu: '#06b6d4',
-  Mistral: '#ff7000',
-  ByteDance: '#3b82f6',
-  Tencent: '#22c55e',
-  MiniMax: '#a855f7',
-  Cohere: '#fb923c',
-  Baidu: '#ef4444',
-  Others: '#94a3b8',
-}
-
-const FALLBACK_PALETTE = [
-  '#0ea5e9',
-  '#22c55e',
-  '#a855f7',
-  '#f97316',
-  '#14b8a6',
-  '#eab308',
-  '#ec4899',
-  '#84cc16',
-  '#6366f1',
-  '#10b981',
-  '#f43f5e',
-  '#0891b2',
-  '#94a3b8',
-]
-
-function buildVendorColourMap(names: string[]): Record<string, string> {
-  const result: Record<string, string> = {}
-  let fallbackIdx = 0
-  for (const name of names) {
-    if (VENDOR_COLOURS[name]) {
-      result[name] = VENDOR_COLOURS[name]
-    } else {
-      result[name] = FALLBACK_PALETTE[fallbackIdx % FALLBACK_PALETTE.length]
-      fallbackIdx += 1
-    }
-  }
-  return result
-}
-
-const MAX_VENDORS_IN_LIST = 12
 
 type MarketShareSectionProps = {
   history: VendorShareSeries
@@ -95,14 +45,11 @@ type MarketShareSectionProps = {
   period: RankingPeriod
 }
 
-/**
- * Combined "Market Share" card: a 100%-stacked bar chart showing each
- * vendor's slice of total token volume, paired below with a two-column
- * vendor list.
- */
 export function MarketShareSection(props: MarketShareSectionProps) {
-  const { t } = useTranslation()
-  const { resolvedTheme, themeReady } = useChartTheme()
+  const { t, i18n } = useTranslation()
+  const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
+  const { resolvedTheme, themeReady, palette } = useChartTheme()
+  const reduceMotion = useReducedMotion()
   const chartTextColor =
     resolvedTheme === 'dark'
       ? 'rgba(255, 255, 255, 0.68)'
@@ -111,11 +58,6 @@ export function MarketShareSection(props: MarketShareSectionProps) {
     resolvedTheme === 'dark'
       ? 'rgba(255, 255, 255, 0.12)'
       : 'rgba(15, 23, 42, 0.12)'
-
-  const colourMap = useMemo(
-    () => buildVendorColourMap(props.history.vendors.map((v) => v.name)),
-    [props.history]
-  )
 
   const orderedPoints = useMemo(() => {
     const order = new Map(
@@ -128,6 +70,15 @@ export function MarketShareSection(props: MarketShareSectionProps) {
     })
   }, [props.history])
 
+  const colors = useMemo(() => {
+    return Object.fromEntries(
+      props.history.vendors.map((item, index) => [
+        item.name,
+        palette[index] ?? '#94a3b8',
+      ])
+    )
+  }, [props.history, palette])
+
   const spec = useMemo(() => {
     if (orderedPoints.length === 0) return null
     return {
@@ -137,9 +88,11 @@ export function MarketShareSection(props: MarketShareSectionProps) {
       yField: 'share',
       seriesField: 'vendor',
       stack: true,
-      paddingInner: 0.12,
+      padding: { top: 8, bottom: 0, left: 0, right: 0 },
+      paddingInner: 0.28,
+      barMaxWidth: 38,
+      color: { specified: colors },
       legends: { visible: false },
-      color: { specified: colourMap },
       axes: [
         {
           orient: 'bottom',
@@ -202,109 +155,39 @@ export function MarketShareSection(props: MarketShareSectionProps) {
           },
         },
       },
+      animation: !reduceMotion,
       animationAppear: { duration: 500 },
     }
-  }, [chartGridColor, chartTextColor, colourMap, orderedPoints])
-
-  const visible = props.rows.slice(0, MAX_VENDORS_IN_LIST)
-  const half = Math.ceil(visible.length / 2)
-  const left = visible.slice(0, half)
-  const right = visible.slice(half)
+  }, [chartGridColor, chartTextColor, colors, orderedPoints, reduceMotion])
 
   return (
-    <section className='bg-card overflow-hidden rounded-lg border'>
-      {/* Chart block ----------------------------------------------------- */}
-      <header className='px-5 py-4'>
-        <h2 className='text-foreground inline-flex items-center gap-2 text-base font-semibold'>
-          <PieChart className='text-primary size-4' />
-          {t('Market Share')}
-        </h2>
-        <p className='text-muted-foreground mt-1 text-sm'>
-          {t(PERIOD_DESCRIPTIONS[props.period])}
-        </p>
-      </header>
-
-      <div className='px-5 pb-5'>
-        <div className='h-60 sm:h-72'>
-          {themeReady && spec ? (
-            <VChart
-              key={`vendor-share-${resolvedTheme}-${props.period}`}
-              spec={{
-                ...spec,
-                theme: resolvedTheme === 'dark' ? 'dark' : 'light',
-                background: 'transparent',
-              }}
-              option={VCHART_OPTION}
-            />
-          ) : (
-            <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
-              {t('No history data available')}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Vendor list block ----------------------------------------------- */}
-      <div className='border-t'>
-        <header className='px-5 pt-4 pb-2'>
-          <h3 className='text-foreground text-sm font-semibold'>
-            {t('By model author')}
-          </h3>
-          <p className='text-muted-foreground/80 mt-0.5 text-xs'>
-            {t('Vendors ranked by aggregated token volume')}
-          </p>
-        </header>
-        {visible.length === 0 ? (
-          <div className='text-muted-foreground/80 px-5 py-8 text-center text-sm'>
-            {t('No vendor data available')}
-          </div>
-        ) : (
-          <div className='grid grid-cols-1 gap-x-8 px-5 pt-1 pb-4 md:grid-cols-2'>
-            <VendorList rows={left} colourMap={colourMap} />
-            {right.length > 0 && (
-              <VendorList rows={right} colourMap={colourMap} />
-            )}
-          </div>
-        )}
-      </div>
-    </section>
-  )
-}
-
-function VendorList(props: {
-  rows: VendorRanking[]
-  colourMap: Record<string, string>
-}) {
-  return (
-    <ul>
-      {props.rows.map((vendor) => (
-        <li key={vendor.vendor} className='flex items-center gap-3 py-2.5'>
-          <span className='text-muted-foreground/80 w-6 shrink-0 text-right font-mono text-xs tabular-nums'>
-            {vendor.rank}.
-          </span>
-          <span
-            aria-hidden
-            className='size-2.5 shrink-0 rounded-full'
-            style={{
-              backgroundColor: props.colourMap[vendor.vendor] ?? '#94a3b8',
-            }}
+    <ModelLeaderboard
+      kind='vendors'
+      description={t(PERIOD_DESCRIPTIONS[props.period])}
+      metric={formatNumber(props.rows.length, locale)}
+      rows={props.rows}
+      colors={colors}
+    >
+      {!spec && (
+        <EmptyState
+          className='min-h-48'
+          title={t('No history data available')}
+        />
+      )}
+      {spec && !themeReady && <Skeleton className='h-full' />}
+      {spec && themeReady && (
+        <div
+          className='h-full'
+          role='img'
+          aria-label={t(PERIOD_DESCRIPTIONS[props.period])}
+        >
+          <VChart
+            key={`${resolvedTheme}-${props.period}`}
+            spec={spec}
+            option={VCHART_OPTION}
           />
-          <VendorLink
-            vendor={vendor.vendor}
-            className='text-foreground min-w-0 flex-1 truncate text-sm font-medium'
-          >
-            {vendor.vendor}
-          </VendorLink>
-          <div className='shrink-0 text-right'>
-            <div className='text-foreground font-mono text-sm font-semibold tabular-nums'>
-              {formatTokens(vendor.total_tokens)}
-            </div>
-            <div className='text-muted-foreground/80 font-mono text-[11px] tabular-nums'>
-              {formatShare(vendor.share)}
-            </div>
-          </div>
-        </li>
-      ))}
-    </ul>
+        </div>
+      )}
+    </ModelLeaderboard>
   )
 }

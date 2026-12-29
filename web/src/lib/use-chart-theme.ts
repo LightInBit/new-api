@@ -159,5 +159,10 @@ export function useChartTheme() {
     }
   }, [resolvedTheme])
 
-  return { resolvedTheme, themeReady }
+  return {
+    resolvedTheme,
+    themeReady,
+    palette:
+      resolvedTheme === 'dark' ? QIANYUAN_DARK_PALETTE : QIANYUAN_LIGHT_PALETTE,
+  }
 }

@@ -17,11 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useNavigate, useSearch } from '@tanstack/react-router'
+import { ChartColumn } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { EmptyState } from '@/components/empty-state'
+import { ErrorState } from '@/components/error-state'
 import { PublicLayout } from '@/components/layout'
 import { PageTransition } from '@/components/page-transition'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
 
 import {
   MarketShareSection,
@@ -32,106 +36,102 @@ import {
 import { useRankings } from './hooks/use-rankings'
 import type { RankingPeriod } from './types'
 
-const VALID_PERIODS: RankingPeriod[] = ['today', 'week', 'month', 'year']
-
 export function Rankings() {
-  const { t } = useTranslation()
   const search = useSearch({ from: '/rankings/' })
   const navigate = useNavigate()
-
-  const period: RankingPeriod = VALID_PERIODS.includes(
-    search.period as RankingPeriod
-  )
-    ? (search.period as RankingPeriod)
-    : 'week'
-
-  const rankingsQuery = useRankings(period)
-  const snapshot = rankingsQuery.data?.data
-
-  const handlePeriodChange = (next: RankingPeriod) => {
-    navigate({
-      to: '/rankings',
-      search: (prev) => ({ ...prev, period: next }),
-    })
-  }
+  const period = search.period ?? 'week'
 
   return (
     <PublicLayout showMainContainer={false}>
-      <div className='relative'>
+      <main className='relative isolate'>
         <div
           aria-hidden
-          className='pointer-events-none absolute inset-x-0 top-0 h-[600px] opacity-20 dark:opacity-[0.10]'
-          style={{
-            background: [
-              'radial-gradient(ellipse 60% 50% at 20% 20%, oklch(0.72 0.18 250 / 80%) 0%, transparent 70%)',
-              'radial-gradient(ellipse 50% 40% at 80% 15%, oklch(0.65 0.15 200 / 60%) 0%, transparent 70%)',
-              'radial-gradient(ellipse 40% 35% at 50% 70%, oklch(0.70 0.12 280 / 40%) 0%, transparent 70%)',
-            ].join(', '),
-            maskImage:
-              'linear-gradient(to bottom, black 40%, transparent 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, black 40%, transparent 100%)',
-          }}
+          className='home-dot-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px]'
         />
-        <PageTransition className='relative mx-auto w-full max-w-[1280px] space-y-8 px-3 pt-16 pb-10 sm:px-6 sm:pt-20 sm:pb-12 xl:px-8'>
-          <RankingsHero period={period} onPeriodChange={handlePeriodChange} />
-
-          {rankingsQuery.isLoading ? (
-            <RankingsLoading />
-          ) : !snapshot ? (
-            <RankingsError
-              message={
-                rankingsQuery.error instanceof Error
-                  ? rankingsQuery.error.message
-                  : t('Unable to load rankings data')
-              }
-            />
-          ) : (
-            <>
-              <ModelsSection
-                history={snapshot.models_history}
-                rows={snapshot.models}
-                period={period}
-              />
-
-              <MarketShareSection
-                history={snapshot.vendor_share_history}
-                rows={snapshot.vendors}
-                period={period}
-              />
-
-              <PulseSection
-                movers={snapshot.top_movers}
-                droppers={snapshot.top_droppers}
-              />
-            </>
-          )}
+        <div
+          aria-hidden
+          className='home-hero-atmosphere pointer-events-none absolute inset-x-0 top-0 -z-10 h-[460px]'
+        />
+        <PageTransition className='mx-auto w-full max-w-[1220px] px-4 pt-22 pb-16 sm:px-6 md:pt-26'>
+          <Tabs
+            className='gap-7 lg:gap-10'
+            value={period}
+            onValueChange={(value) => {
+              void navigate({
+                to: '/rankings',
+                search: { period: value as RankingPeriod },
+              })
+            }}
+          >
+            <RankingsHero />
+            <TabsContent value={period}>
+              <RankingsResults period={period} />
+            </TabsContent>
+          </Tabs>
         </PageTransition>
-      </div>
+      </main>
     </PublicLayout>
   )
 }
 
-function RankingsLoading() {
-  return (
-    <div className='space-y-6'>
-      <Skeleton className='h-[420px] w-full rounded-xl' />
-      <Skeleton className='h-[360px] w-full rounded-xl' />
-      <Skeleton className='h-[180px] w-full rounded-xl' />
-    </div>
-  )
-}
-
-function RankingsError(props: { message: string }) {
+function RankingsResults(props: { period: RankingPeriod }) {
   const { t } = useTranslation()
+  const query = useRankings(props.period)
+  const snapshot = query.data?.data
+
+  if (query.isLoading) {
+    return (
+      <div role='status' className='flex flex-col gap-6'>
+        <span className='sr-only'>{t('Loading...')}</span>
+        <Skeleton className='h-[640px] rounded-2xl lg:h-[440px]' />
+        <Skeleton className='h-[440px] rounded-2xl' />
+      </div>
+    )
+  }
+
+  if (!snapshot) {
+    return (
+      <ErrorState
+        className='bg-card rounded-2xl border'
+        title={t('Unable to load rankings')}
+        description={query.error?.message || t('Unable to load rankings data')}
+        onRetry={() => void query.refetch()}
+      />
+    )
+  }
+
+  if (
+    !snapshot.models.length &&
+    !snapshot.vendors.length &&
+    !snapshot.models_history.points.length &&
+    !snapshot.vendor_share_history.points.length
+  ) {
+    return (
+      <EmptyState
+        bordered
+        className='bg-card rounded-2xl'
+        icon={ChartColumn}
+        title={t('No history data available')}
+      />
+    )
+  }
+
   return (
-    <div className='bg-card rounded-xl border border-dashed px-6 py-12 text-center'>
-      <h2 className='text-foreground text-base font-semibold'>
-        {t('Unable to load rankings')}
-      </h2>
-      <p className='text-muted-foreground mx-auto mt-2 max-w-md text-sm'>
-        {props.message}
-      </p>
+    <div className='flex flex-col gap-6 lg:gap-8'>
+      <ModelsSection
+        history={snapshot.models_history}
+        rows={snapshot.models}
+        period={props.period}
+      />
+      <MarketShareSection
+        history={snapshot.vendor_share_history}
+        rows={snapshot.vendors}
+        period={props.period}
+      />
+      <PulseSection
+        movers={snapshot.top_movers}
+        droppers={snapshot.top_droppers}
+      />
     </div>
   )
 }
