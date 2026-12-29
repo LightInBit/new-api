@@ -17,7 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render } from '@testing-library/react'
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 
 import { STATUS_QUERY_KEY } from '@/lib/status-query'
@@ -74,5 +80,37 @@ describe('custom footer HTML', () => {
     expect(document.getElementById('contact')).toHaveTextContent(
       'Contact: example.com'
     )
+    expect(
+      document.querySelector('footer a[href="https://github.com/QuantumNous/new-api"]')
+    ).toBeNull()
+  })
+})
+
+describe('default footer copyright', () => {
+  test('renders only the left copyright notice without project attribution', async () => {
+    useSystemConfigStore.getState().setConfig({
+      footerHtml: undefined,
+      systemName: '乾元',
+    })
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(STATUS_QUERY_KEY, {})
+    const router = createRouter({
+      routeTree: createRootRoute({
+        component: () => <Footer />,
+      }),
+      history: createMemoryHistory({ initialEntries: ['/'] }),
+    })
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    )
+
+    const footer = await screen.findByRole('contentinfo')
+    expect(footer).toHaveTextContent(`© ${new Date().getFullYear()} 乾元.`)
+    expect(
+      footer.querySelector('a[href="https://github.com/QuantumNous/new-api"]')
+    ).toBeNull()
   })
 })
