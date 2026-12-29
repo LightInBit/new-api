@@ -547,7 +547,7 @@ export function EmailSettingsSection({
                     <FormControl>
                       <Input
                         autoComplete='off'
-                        placeholder={t('乾元 <noreply@example.com>')}
+                        placeholder={t('TokenOrigin <noreply@example.com>')}
                         {...field}
                         onChange={(event) => field.onChange(event.target.value)}
                       />

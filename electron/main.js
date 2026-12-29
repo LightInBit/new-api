@@ -436,7 +436,7 @@ function createTray() {
 
   const contextMenu = Menu.buildFromTemplate([
     {
-      label: 'Show 乾元',
+      label: 'Show TokenOrigin',
       click: () => {
         if (mainWindow === null) {
           createWindow();

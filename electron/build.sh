@@ -2,7 +2,7 @@
 
 set -e
 
-echo "Building 乾元 Electron App..."
+echo "Building TokenOrigin Electron App..."
 
 echo "Step 1: Building frontend..."
 cd ../web

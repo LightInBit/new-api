@@ -312,7 +312,7 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                       <FormLabel>{t('Home Page Content')}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder={t('Welcome to our 乾元...')}
+                          placeholder={t('Welcome to our TokenOrigin...')}
                           rows={6}
                           {...field}
                         />

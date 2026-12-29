@@ -66,7 +66,7 @@ func main() {
 		return
 	}
 
-	common.SysLog(common.LogText("乾元 %s started", common.Version))
+	common.SysLog(common.LogText("TokenOrigin %s started", common.Version))
 	if os.Getenv("GIN_MODE") != "debug" {
 		gin.SetMode(gin.ReleaseMode)
 	}
