@@ -24,7 +24,7 @@ export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
       id='qianyuan-logo'
-      viewBox='0 0 24 24'
+      viewBox='0 0 84 84'
       xmlns='http://www.w3.org/2000/svg'
       height='24'
       width='24'
@@ -32,34 +32,64 @@ export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
       className={cn('size-6', className)}
       {...props}
     >
-      <title>乾元</title>
+      <title>乾元 · Token Origin</title>
+      <defs>
+        <linearGradient id='qianyuan-brand-grad' x1='0%' y1='0%' x2='100%' y2='100%'>
+          <stop offset='0%' stopColor='#1D4ED8' />
+          <stop offset='55%' stopColor='#2563EB' />
+          <stop offset='100%' stopColor='#06B6D4' />
+        </linearGradient>
+      </defs>
+      <path
+        d='M 42 5 A 37 37 0 1 1 11 62.5'
+        fill='none'
+        stroke='url(#qianyuan-brand-grad)'
+        strokeWidth='7.5'
+        strokeLinecap='round'
+      />
+      <path
+        d='M 8 51.5 A 37 37 0 0 1 32 6.5'
+        fill='none'
+        stroke='url(#qianyuan-brand-grad)'
+        strokeWidth='4'
+        strokeDasharray='4 7'
+        strokeLinecap='round'
+        opacity='0.75'
+      />
       <polygon
-        points='12,2 20.6,7 20.6,17 12,22 3.4,17 3.4,7'
-        stroke='currentColor'
-        strokeOpacity='0.45'
-        strokeWidth='1.2'
+        points='42,19 62,30.5 62,53.5 42,65 22,53.5 22,30.5'
+        fill='none'
+        stroke='url(#qianyuan-brand-grad)'
+        strokeWidth='4.5'
         strokeLinejoin='round'
       />
-      <polygon points='12,4.5 18.6,8.3 12,12.1 5.4,8.3' fill='currentColor' />
-      <polygon
-        points='4.8,9.6 11.3,13.4 11.3,16.4 4.8,12.6'
-        fill='currentColor'
-        fillOpacity='0.85'
+      <circle cx='42' cy='42' r='8.5' fill='url(#qianyuan-brand-grad)' />
+      <line
+        x1='42'
+        y1='19'
+        x2='42'
+        y2='33.5'
+        stroke='url(#qianyuan-brand-grad)'
+        strokeWidth='3.5'
+        strokeLinecap='round'
       />
-      <polygon
-        points='4.8,13.9 11.3,17.7 11.3,20.8 4.8,17'
-        fill='currentColor'
-        fillOpacity='0.6'
+      <line
+        x1='62'
+        y1='53.5'
+        x2='49.5'
+        y2='46.2'
+        stroke='url(#qianyuan-brand-grad)'
+        strokeWidth='3.5'
+        strokeLinecap='round'
       />
-      <polygon
-        points='19.2,9.6 12.7,13.4 12.7,16.4 19.2,12.6'
-        fill='currentColor'
-        fillOpacity='0.75'
-      />
-      <polygon
-        points='19.2,13.9 12.7,17.7 12.7,20.8 19.2,17'
-        fill='currentColor'
-        fillOpacity='0.5'
+      <line
+        x1='22'
+        y1='53.5'
+        x2='34.5'
+        y2='46.2'
+        stroke='url(#qianyuan-brand-grad)'
+        strokeWidth='3.5'
+        strokeLinecap='round'
       />
     </svg>
   )
