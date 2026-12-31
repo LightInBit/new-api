@@ -44,6 +44,43 @@ interface LogStatCardsProps {
 }
 
 const MAX_INLINE_STAT_CHARS = 7
+const TOKEN_DECIMAL_UNITS = ['', 'K', 'M', 'B', 'T']
+
+function formatCompactTokens(tokens: number): string {
+  if (!Number.isFinite(tokens)) return '-'
+  const abs = Math.abs(tokens)
+  if (abs < 1000) return Math.trunc(tokens).toString()
+
+  const decimalsFor = (value: number, unitTier: number) => {
+    if (unitTier === 1) return value >= 10 ? 0 : 1
+    return value >= 10 ? 1 : 2
+  }
+
+  const maxTier = TOKEN_DECIMAL_UNITS.length - 1
+  let tier = Math.min(Math.floor(Math.log10(abs) / 3), maxTier)
+  let scaled = tokens / 10 ** (tier * 3)
+  let digits = decimalsFor(Math.abs(scaled), tier)
+  let rounded = Number(scaled.toFixed(digits))
+
+  for (let step = 0; step < 4; step += 1) {
+    if (Math.abs(rounded) >= 1000 && tier < maxTier) {
+      tier += 1
+      scaled = tokens / 10 ** (tier * 3)
+      digits = decimalsFor(Math.abs(scaled), tier)
+      rounded = Number(scaled.toFixed(digits))
+      continue
+    }
+    const shrunkDigits = decimalsFor(Math.abs(rounded), tier)
+    if (shrunkDigits < digits) {
+      digits = shrunkDigits
+      rounded = Number(scaled.toFixed(digits))
+      continue
+    }
+    break
+  }
+
+  return `${scaled.toFixed(digits)}${TOKEN_DECIMAL_UNITS[tier]}`
+}
 
 function formatStatNumber(value: number, locale: Intl.LocalesArgument) {
   const fullValue = formatNumber(value, locale)
@@ -124,13 +161,22 @@ export function LogStatCards(props: LogStatCardsProps) {
   const items = statCardsConfig.map((config) => {
     const rawValue = config.getValue(adaptedStats, timeRangeMinutes)
     const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
-    const formatted =
-      config.key === 'quota'
-        ? {
-            displayValue: formatQuota(rawValue),
-            fullValue: formatQuota(rawValue),
-          }
-        : formatStatNumber(rawValue, locale)
+    let formatted: { displayValue: string; fullValue: string }
+    if (config.key === 'quota') {
+      const quotaValue = formatQuota(rawValue)
+      formatted = { displayValue: quotaValue, fullValue: quotaValue }
+    } else if (
+      config.key === 'tokens' ||
+      config.key === 'cacheRead' ||
+      config.key === 'cacheCreation'
+    ) {
+      formatted = {
+        displayValue: formatCompactTokens(rawValue),
+        fullValue: formatNumber(rawValue, locale),
+      }
+    } else {
+      formatted = formatStatNumber(rawValue, locale)
+    }
 
     return {
       key: config.key,
