@@ -173,6 +173,39 @@ func TestPricingAdvancedCustomMissingConfigFallsBackToChannelType(t *testing.T) 
 	assert.Equal(t, []constant.EndpointType{constant.EndpointTypeOpenAI}, byModel["gpt-4o"])
 }
 
+func TestPricingTaskPluginCatalogVideoProtocolUsesOpenAIVideo(t *testing.T) {
+	resetPricingEndpointTestTables(t)
+	registerModelTestPlugin(t, `
+export const meta = {apiVersion: 1, key: "%KEY%", name: "Catalog Video", version: "1.0.0", author: {name: "Test"},
+  models: ["MiniMax-H3"], fetchMode: "per_task", protocols: ["openai_video"]};
+export function buildSubmitRequest(ctx) { return {url: ctx.baseUrl + "/submit"}; }
+export function parseSubmitResponse() { return {taskId: "id"}; }
+export function buildQueryRequest(ctx) { return {url: ctx.baseUrl + "/query"}; }
+export function parseTaskResult() { return {status: "SUCCESS"}; }
+export function listArtifacts() { return []; }
+export function buildContentRequest(ctx) { return {url: ctx.baseUrl + "/content"}; }
+export const protocols = {openai_video: {decodeRequest: function(ctx) { return ctx; }, render: function(ctx, task) { return task; }}};
+`, "pricing-catalog-video")
+	setting := `{"task_plugin_key":"pricing-catalog-video"}`
+	require.NoError(t, DB.Create(&Channel{
+		Id:      980101,
+		Type:    constant.ChannelTypeTaskPlugin,
+		Key:     "k",
+		Status:  common.ChannelStatusEnabled,
+		Name:    "catalog-video",
+		Setting: &setting,
+	}).Error)
+	insertPricingEndpointAbility(t, 980101, "MiniMax-H3")
+
+	byModel := pricingEndpointTypesByModel(t)
+	assert.Equal(t, []constant.EndpointType{constant.EndpointTypeOpenAIVideo}, byModel["MiniMax-H3"])
+
+	info, ok := common.GetDefaultEndpointInfo(constant.EndpointTypeOpenAIVideo)
+	require.True(t, ok)
+	assert.Equal(t, common.EndpointInfo{Path: "/v1/videos", Method: "POST"}, info)
+	assert.Equal(t, info, GetSupportedEndpointMap()["openai-video"])
+}
+
 func TestPricingNativeChannelEndpointTypesUnchanged(t *testing.T) {
 	resetPricingEndpointTestTables(t)
 

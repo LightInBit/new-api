@@ -421,7 +421,7 @@ func RelayTaskSubmit(c *gin.Context, info *relaycommon.RelayInfo) (*TaskSubmitRe
 	if info.IsChannelTest {
 		endpoint, ok := common.GetContextKeyType[jsplugin.PinnedEndpoint](c, jsplugin.ContextKeyPinnedEndpoint)
 		if !ok || endpoint.Protocol != jsplugin.ProtocolOpenAIImage || endpoint.Plugin == nil || endpoint.Plugin != pinnedPlugin.Plugin || info.Billing != nil {
-			return nil, service.TaskErrorWrapperLocal(errors.New("Channel tests only support synchronous image generation for task endpoints"), "plugin_request_invalid", http.StatusBadRequest)
+			return nil, service.TaskErrorWrapperLocal(errors.New("Channel tests do not support this task model"), "plugin_request_invalid", http.StatusBadRequest)
 		}
 	} else if info.Billing != nil || !info.PriceData.FreeModel {
 		info.ForcePreConsume = true

@@ -183,7 +183,7 @@ test('an unsupported plugin task is skipped and cannot be deleted as a failed mo
           success: false,
           error_code: 'channel_test_unsupported',
           message_key:
-            'Channel tests only support synchronous image generation for task endpoints',
+            'Channel tests do not support this task model',
         },
       }
     }
@@ -204,7 +204,7 @@ test('an unsupported plugin task is skipped and cannot be deleted as a failed mo
   expect(await screen.findByText('Skipped')).toBeVisible()
   expect(
     screen.getByText(
-      'Channel tests only support synchronous image generation for task endpoints'
+      'Channel tests do not support this task model'
     )
   ).toBeVisible()
   expect(
@@ -222,6 +222,6 @@ test('an unsupported plugin task is skipped and cannot be deleted as a failed mo
   await user.click(screen.getByRole('button', { name: 'Test Connection' }))
   await screen.findByText('Skipped')
   expect(notice).toHaveBeenCalledWith(
-    'Channel tests only support synchronous image generation for task endpoints'
+    'Channel tests do not support this task model'
   )
 })

@@ -1204,6 +1204,7 @@
     "Channel test concurrency must be between 1 and 32": "チャンネルテストの同時実行数は1～32にしてください",
     "Channel test estimate. No account balance was deducted.": "チャネルテストの見積額です。アカウント残高からの引き落としはありません。",
     "Channel test mode": "チャネルテストモード",
+    "Channel tests do not support this task model": "チャネルテストはこのタスクモデルに対応していません",
     "Channel tests only support synchronous image generation for task endpoints": "タスクエンドポイントのチャネルテストでは同期画像生成のみ利用できます。",
     "Channel type": "チャネルタイプ",
     "Channel type does not match the status endpoint": "チャネルの種類が状態エンドポイントと一致しません",

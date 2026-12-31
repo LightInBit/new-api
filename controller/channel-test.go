@@ -214,7 +214,7 @@ func runChannelTest(ctx context.Context, channel *model.Channel, testUserID int,
 			task, _ := jsplugin.TaskModelBinding(plugin.Meta, declared)
 			if endpoint == "" && known && task {
 				if !slices.Contains(imageGenerationModels(plugin.Meta), declared) {
-					return unsupportedChannelTest(c, "Channel tests only support synchronous image generation for task endpoints")
+					return unsupportedChannelTest(c, "Channel tests do not support this task model")
 				}
 				endpoint = constant.EndpointTypeImageGeneration
 			}
@@ -243,7 +243,7 @@ func runChannelTest(ctx context.Context, channel *model.Channel, testUserID int,
 				continue
 			}
 			if candidate.Protocol != jsplugin.ProtocolOpenAIImage || (!manual && bound) {
-				return unsupportedChannelTest(c, "Channel tests only support synchronous image generation for task endpoints")
+				return unsupportedChannelTest(c, "Channel tests do not support this task model")
 			}
 			endpoint.Plugin, endpoint.Protocol, endpoint.Operation = candidate.Plugin, candidate.Protocol, candidate.Operation
 			endpoint.Candidates = []jsplugin.ProtocolBinding{candidate}
@@ -680,7 +680,7 @@ func testTaskImageChannel(c *gin.Context, channel *model.Channel, userID int, im
 		return testResult{context: c, localErr: err, newAPIError: types.NewError(err, types.ErrorCode(taskErr.Code), types.ErrOptionWithStatusCode(taskErr.StatusCode))}
 	}
 	if result.Immediate == nil {
-		return unsupportedChannelTest(c, "Channel tests only support synchronous image generation for task endpoints")
+		return unsupportedChannelTest(c, "Channel tests do not support this task model")
 	}
 	if result.Immediate.Status != model.TaskStatusSuccess {
 		return testResult{context: c, localErr: errors.New("Image generation failed during the channel test")}

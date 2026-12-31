@@ -1204,6 +1204,7 @@
     "Channel test concurrency must be between 1 and 32": "Mức đồng thời khi kiểm tra kênh phải từ 1 đến 32",
     "Channel test estimate. No account balance was deducted.": "Ước tính khi kiểm tra kênh. Số dư tài khoản không bị trừ.",
     "Channel test mode": "Chế độ kiểm tra kênh",
+    "Channel tests do not support this task model": "Kiểm tra kênh không hỗ trợ mô hình tác vụ này",
     "Channel tests only support synchronous image generation for task endpoints": "Kiểm tra kênh cho tác vụ chỉ hỗ trợ tạo ảnh đồng bộ.",
     "Channel type": "Loại kênh",
     "Channel type does not match the status endpoint": "Loại kênh không khớp với điểm cuối trạng thái",

@@ -1204,6 +1204,7 @@
     "Channel test concurrency must be between 1 and 32": "Le parallélisme des tests de canaux doit être compris entre 1 et 32",
     "Channel test estimate. No account balance was deducted.": "Estimation du test du canal. Aucun débit sur le compte.",
     "Channel test mode": "Mode de test des canaux",
+    "Channel tests do not support this task model": "Les tests de canal ne prennent pas en charge ce modèle de tâche",
     "Channel tests only support synchronous image generation for task endpoints": "Le test de canal des points de terminaison de tâches ne prend en charge que la génération synchrone d’images.",
     "Channel type": "Type de canal",
     "Channel type does not match the status endpoint": "Le type de canal ne correspond pas au point d’accès d’état",

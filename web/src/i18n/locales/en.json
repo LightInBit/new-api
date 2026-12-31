@@ -1204,6 +1204,7 @@
     "Channel test concurrency must be between 1 and 32": "Channel test concurrency must be between 1 and 32",
     "Channel test estimate. No account balance was deducted.": "Channel test estimate. No account balance was deducted.",
     "Channel test mode": "Channel test mode",
+    "Channel tests do not support this task model": "Channel tests do not support this task model",
     "Channel tests only support synchronous image generation for task endpoints": "Channel tests only support synchronous image generation for task endpoints",
     "Channel type": "Channel type",
     "Channel type does not match the status endpoint": "Channel type does not match the status endpoint",

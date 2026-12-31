@@ -146,8 +146,9 @@ func getPricingEndpointTypesForAbility(ability AbilityWithChannel, advancedCusto
 	return common.GetEndpointTypesByChannelType(ability.ChannelType, ability.Model)
 }
 
-// A plugin's task protocols can be absent from its relay routes. Show only
-// model-specific relays alongside an explicitly declared task protocol.
+// A plugin's task protocols can be absent from its relay routes. Show those
+// protocol endpoints for models the plugin declares, including catalog-wide
+// protocols that omit a per-route model list.
 func (scope *priceScope) pluginEndpointTypes(a AbilityWithChannel, config *dto.AdvancedCustomConfig, fallback []constant.EndpointType) []constant.EndpointType {
 	var endpoints []constant.EndpointType
 	claimed := false
@@ -155,8 +156,14 @@ func (scope *priceScope) pluginEndpointTypes(a AbilityWithChannel, config *dto.A
 		if !slices.Contains(scope.providers[p.Meta.Key].ids, a.ChannelId) {
 			continue
 		}
-		_, explicit := jsplugin.TaskModelBinding(p.Meta, scope.declared)
-		if !explicit {
+		serves, explicit := jsplugin.TaskModelBinding(p.Meta, scope.declared)
+		if !serves {
+			continue
+		}
+		// Catalog-wide host protocols omit per-route model lists, so
+		// TaskModelBinding is not explicit. Still advertise those
+		// protocols for models the plugin itself declares.
+		if !explicit && !pluginCatalogProtocolModel(p.Meta, scope.declared) {
 			continue
 		}
 		claimed = true
@@ -186,6 +193,18 @@ func (scope *priceScope) pluginEndpointTypes(a AbilityWithChannel, config *dto.A
 		}
 	}
 	return endpoints
+}
+
+func pluginCatalogProtocolModel(meta jsplugin.Meta, declared string) bool {
+	if len(meta.Protocols) == 0 {
+		return false
+	}
+	for _, name := range meta.Models {
+		if strings.EqualFold(name, declared) {
+			return true
+		}
+	}
+	return false
 }
 
 // pricingUsesRelayRoutes reports a channel type whose endpoints come from its

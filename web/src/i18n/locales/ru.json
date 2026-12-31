@@ -1204,6 +1204,7 @@
     "Channel test concurrency must be between 1 and 32": "Параллельность проверки каналов должна быть от 1 до 32",
     "Channel test estimate. No account balance was deducted.": "Оценка при проверке канала. Средства со счёта не списаны.",
     "Channel test mode": "Режим проверки каналов",
+    "Channel tests do not support this task model": "Проверка канала не поддерживает эту модель задач",
     "Channel tests only support synchronous image generation for task endpoints": "Для задач проверка канала поддерживает только синхронную генерацию изображений.",
     "Channel type": "Тип канала",
     "Channel type does not match the status endpoint": "Тип канала не соответствует эндпоинту состояния",

@@ -1204,6 +1204,7 @@
     "Channel test concurrency must be between 1 and 32": "渠道測試並行數必須介於 1 到 32 之間",
     "Channel test estimate. No account balance was deducted.": "渠道測試估算，未扣除站內餘額。",
     "Channel test mode": "渠道測試模式",
+    "Channel tests do not support this task model": "渠道測試不支援該任務模型",
     "Channel tests only support synchronous image generation for task endpoints": "任務介面的渠道測試僅支援同步圖片生成",
     "Channel type": "渠道類型",
     "Channel type does not match the status endpoint": "渠道類型與狀態介面不符",
