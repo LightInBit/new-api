@@ -51,35 +51,25 @@ function formatCompactTokens(tokens: number): string {
   const abs = Math.abs(tokens)
   if (abs < 1000) return Math.trunc(tokens).toString()
 
-  const decimalsFor = (value: number, unitTier: number) => {
-    if (unitTier === 1) return value >= 10 ? 0 : 1
-    return value >= 10 ? 1 : 2
-  }
-
   const maxTier = TOKEN_DECIMAL_UNITS.length - 1
   let tier = Math.min(Math.floor(Math.log10(abs) / 3), maxTier)
-  let scaled = tokens / 10 ** (tier * 3)
-  let digits = decimalsFor(Math.abs(scaled), tier)
-  let rounded = Number(scaled.toFixed(digits))
+  const unit = 1000 ** tier
+  const precision = tier === 1 ? 1 : 2
+  let digits = abs >= 10 * unit ? precision - 1 : precision
 
-  for (let step = 0; step < 4; step += 1) {
-    if (Math.abs(rounded) >= 1000 && tier < maxTier) {
-      tier += 1
-      scaled = tokens / 10 ** (tier * 3)
-      digits = decimalsFor(Math.abs(scaled), tier)
-      rounded = Number(scaled.toFixed(digits))
-      continue
-    }
-    const shrunkDigits = decimalsFor(Math.abs(rounded), tier)
-    if (shrunkDigits < digits) {
-      digits = shrunkDigits
-      rounded = Number(scaled.toFixed(digits))
-      continue
-    }
-    break
+  // Round by whole-token increments so midpoint values like 1,150 round up.
+  const factor = 10 ** digits
+  const increment = unit / factor
+  let scaled = Math.round(abs / increment) / factor
+  if (scaled >= 1000 && tier < maxTier) {
+    tier += 1
+    scaled /= 1000
+    digits = 2
+  } else if (scaled >= 10) {
+    digits = precision - 1
   }
 
-  return `${scaled.toFixed(digits)}${TOKEN_DECIMAL_UNITS[tier]}`
+  return `${(Math.sign(tokens) * scaled).toFixed(digits)}${TOKEN_DECIMAL_UNITS[tier]}`
 }
 
 function formatStatNumber(value: number, locale: Intl.LocalesArgument) {

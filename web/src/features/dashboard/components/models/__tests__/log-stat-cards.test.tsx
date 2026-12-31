@@ -16,10 +16,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
+import { createInstance } from 'i18next'
+import { I18nextProvider } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { getUserQuotaDates } from '@/features/dashboard/api'
+import { INTERFACE_LANGUAGE_OPTIONS, toIntlLocale } from '@/i18n/languages'
 
 import { LogStatCards } from '../log-stat-cards'
 
@@ -27,71 +30,33 @@ vi.mock('@/features/dashboard/api', () => ({
   getUserQuotaDates: vi.fn(),
 }))
 
-vi.mock('@/features/dashboard/hooks/use-dashboard-config', () => ({
-  useModelStatCardsConfig: () => [
-    {
-      key: 'count',
-      title: 'Total Count',
-      description: 'Statistical count',
-      icon: () => null,
-      iconTone: 'info',
-      getValue: (stat: Record<string, number>) => stat.rpm ?? 0,
-    },
-    {
-      key: 'tokens',
-      title: 'Total Tokens',
-      description: 'Statistical tokens',
-      icon: () => null,
-      iconTone: 'chart-4',
-      getValue: (stat: Record<string, number>) => stat.tpm ?? 0,
-    },
-    {
-      key: 'cacheRead',
-      title: 'Cache Read',
-      description: 'Statistical tokens',
-      icon: () => null,
-      iconTone: 'chart-3',
-      getValue: (stat: Record<string, number>) => stat.cacheRead ?? 0,
-    },
-    {
-      key: 'cacheCreation',
-      title: 'Cache Write',
-      description: 'Statistical tokens',
-      icon: () => null,
-      iconTone: 'chart-5',
-      getValue: (stat: Record<string, number>) => stat.cacheCreation ?? 0,
-    },
-  ],
-}))
-
 vi.mock('@/stores/auth-store', () => ({
   useAuthStore: (selector: (state: Record<string, unknown>) => unknown) =>
     selector({ auth: { user: { role: 1 } } }),
 }))
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    i18n: { language: 'zhCN', resolvedLanguage: 'zhCN' },
-    t: (key: string) => key,
-  }),
-}))
-
 afterEach(() => {
-  cleanup()
   vi.mocked(getUserQuotaDates).mockReset()
 })
 
 const tokenCases: Array<[number, string]> = [
   [0, '0'],
   [999, '999'],
-  [1_200, '1.2K'],
-  [9_950, '9.9K'],
+  [1_149, '1.1K'],
+  [1_150, '1.2K'],
+  [9_949, '9.9K'],
+  [9_950, '10K'],
   [9_999, '10K'],
   [12_345, '12K'],
   [99_950, '100K'],
+  [999_499, '999K'],
   [999_500, '1.00M'],
+  [1_005_000, '1.01M'],
   [1_234_567, '1.23M'],
-  [9_995_000, '9.99M'],
+  [9_994_999, '9.99M'],
+  [9_995_000, '10.0M'],
+  [10_049_999, '10.0M'],
+  [10_050_000, '10.1M'],
   [123_456_789, '123.5M'],
   [999_950_000, '1.00B'],
   [1_234_567_890, '1.23B'],
@@ -105,43 +70,60 @@ describe('LogStatCards token cards', () => {
     'formats %d tokens as %s on the total tokens card',
     async (value, expected) => {
       vi.mocked(getUserQuotaDates).mockResolvedValue({
-        data: [{ token_used: value, count: 1, quota: 0 }],
-      } as never)
+        success: true,
+        data: [{ created_at: 1, token_used: value }],
+      })
 
       render(<LogStatCards />)
 
-      const card = await screen.findByRole('group', { name: 'Total Tokens' })
-      await waitFor(() => expect(card).toHaveTextContent(expected))
-      expect(card).not.toHaveTextContent('万')
-      expect(card).not.toHaveTextContent('亿')
+      const card = screen.getByRole('group', { name: 'Total Tokens' })
+      const fullValue = new Intl.NumberFormat('en').format(value)
+      const display = await within(card).findByTitle(fullValue)
+      expect(display.textContent).toBe(expected)
     }
   )
 
-  it('formats cache read and cache write cards with the same K/M/B/T units', async () => {
+  it('keeps compact units and localizes full counts when the language changes', async () => {
+    const i18n = createInstance()
+    await i18n.init({ lng: 'en', fallbackLng: false, resources: {} })
     vi.mocked(getUserQuotaDates).mockResolvedValue({
+      success: true,
       data: [
         {
-          token_used: 1,
-          count: 1,
-          quota: 0,
+          created_at: 1,
+          token_used: 1_234_567,
           cache_read_tokens: 123_456_789,
           cache_creation_tokens: 999_500,
         },
       ],
-    } as never)
-
-    render(<LogStatCards />)
-
-    const cacheRead = await screen.findByRole('group', {
-      name: 'Cache Read',
     })
-    const cacheWrite = await screen.findByRole('group', {
-      name: 'Cache Write',
-    })
-    await waitFor(() => expect(cacheRead).toHaveTextContent('123.5M'))
-    await waitFor(() => expect(cacheWrite).toHaveTextContent('1.00M'))
-    expect(cacheRead).not.toHaveTextContent('万')
-    expect(cacheWrite).not.toHaveTextContent('万')
-    expect(cacheRead).not.toHaveTextContent('亿')
+
+    render(
+      <I18nextProvider i18n={i18n}>
+        <LogStatCards />
+      </I18nextProvider>
+    )
+
+    const cards = [
+      ['Total Tokens', '1.23M', 1_234_567],
+      ['Cache Read', '123.5M', 123_456_789],
+      ['Cache Write', '1.00M', 999_500],
+    ] as const
+    const languages = [
+      ...INTERFACE_LANGUAGE_OPTIONS.map(({ code }) => code),
+      'not a language',
+    ]
+
+    for (const language of languages) {
+      await act(async () => {
+        await i18n.changeLanguage(language)
+      })
+      const formatter = new Intl.NumberFormat(toIntlLocale(language))
+      for (const [name, compact, count] of cards) {
+        const card = screen.getByRole('group', { name })
+        const display = await within(card).findByText(compact)
+        expect(display).toHaveAttribute('title', formatter.format(count))
+      }
+    }
   })
 })
